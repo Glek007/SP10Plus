@@ -336,7 +336,6 @@ res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnH
     ["Стресс", stress, 20, "#ec4899"]
   ];
   function drawBars(rows) {
-  function drawBars(rows) {
     const noteEl = res.querySelector(".note");
     if (!noteEl) return;
     const peers = Array.isArray(rows) ? rows.filter(r => Reflect.get(r, "Пол") === userGender && Math.abs(Number(Reflect.get(r, "Возраст") || 0) - userAge) <= 5) : [];
