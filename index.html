@@ -816,6 +816,7 @@ finishTest = function() {
       const theme = sel.value;
       if (theme === "dark") return origClick();
       const origFill = CanvasRenderingContext2D.prototype.fillRect;
+      const origText = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillRect = function(x, y, w, h) {
         if (w === 840 && h === 520) {
           if (theme === "light") {
@@ -828,10 +829,18 @@ finishTest = function() {
         }
         return origFill.call(this, x, y, w, h);
       };
+      CanvasRenderingContext2D.prototype.fillText = function(t, x, y) {
+        if (theme === "light" && (this.fillStyle === "#f8fafc" || this.fillStyle === "#cbd5e1" || this.fillStyle === "#94a3b8")) {
+          this.fillStyle = "#0f172a";
+        }
+        return origText.call(this, t, x, y);
+      };
       origClick();
-      setTimeout(() => { CanvasRenderingContext2D.prototype.fillRect = origFill; }, 500);
+      setTimeout(() => {
+        CanvasRenderingContext2D.prototype.fillRect = origFill;
+        CanvasRenderingContext2D.prototype.fillText = origText;
+      }, 500);
     };
-  }
 };
 </script>
 </body>
