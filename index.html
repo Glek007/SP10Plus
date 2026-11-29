@@ -322,92 +322,46 @@ const resetBtnHtml = `<button type="button" style="background:#444; margin-top:1
 res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnHtml;
 
   }
-const CITY_REGIONS = {
-  "Москва": "Москва",
-  "Санкт-Петербург": "Санкт-Петербург",
-  "Новосибирск": "Новосибирская область",
-  "Екатеринбург": "Свердловская область",
-  "Казань": "Республика Татарстан",
-  "Нижний Новгород": "Нижегородская область",
-  "Челябинск": "Челябинская область",
-  "Самара": "Самарская область",
-  "Омск": "Омская область",
-  "Ростов-на-Дону": "Ростовская область",
-  "Уфа": "Республика Башкортостан",
-  "Красноярск": "Красноярский край",
-  "Воронеж": "Воронежская область",
-  "Пермь": "Пермский край",
-  "Волгоград": "Волгоградская область",
-  "Краснодар": "Краснодарский край",
-  "Саратов": "Саратовская область",
-  "Тюмень": "Тюменская область",
-  "Тольятти": "Самарская область",
-  "Ижевск": "Удмуртская Республика",
-  "Барнаул": "Алтайский край",
-  "Ульяновск": "Ульяновская область",
-  "Иркутск": "Иркутская область",
-  "Хабаровск": "Хабаровский край",
-  "Ярославль": "Ярославская область",
-  "Владивосток": "Приморский край",
-  "Махачкала": "Республика Дагестан",
-  "Томск": "Томская область",
-  "Оренбург": "Оренбургская область",
-  "Кемерово": "Кемеровская область",
-  "Сочи": "Краснодарский край",
-  "Минск": "Минская область",
-  "Алматы": "Алматы",
-  "Астана": "Астана",
-  "Ташкент": "Ташкент"
-};
+const CITY_API = "https://" + "geocoding-api.open-meteo." + "com/v1/search";
+let selectedCity = "", cityTimer;
 
-document.addEventListener("focusin", function(e) {
-  var inp = e.target;
-  if (!inp || inp.tagName !== "INPUT") return;
-  if ((inp.placeholder || "").indexOf("Москва") === -1) return;
-  if (document.getElementById("city-box")) return;
-
-  inp.removeAttribute("list");
-  inp.setAttribute("autocomplete", "off");
-  var box = document.createElement("div");
-  box.id = "city-box";
-  box.style.cssText = "background:#1e293b;border:1px solid #475569;border-radius:8px;max-height:160px;overflow-y:auto;margin-top:4px;";
-  inp.parentNode.insertBefore(box, inp.nextSibling);
-
-  function render() {
-    box.innerHTML = "";
-    var q = inp.value.trim().toLowerCase();
-    Object.keys(CITY_REGIONS).forEach(function(c) {
-      if (!q || c.toLowerCase().indexOf(q) !== -1) {
-        var row = document.createElement("div");
-        row.textContent = c + " (" + CITY_REGIONS[c] + ")";
-        row.style.cssText = "padding:10px;border-bottom:1px solid #334155;color:#fff;cursor:pointer;";
-        row.onpointerdown = function(ev) {
-          ev.preventDefault();
-          inp.value = c;
-          box.style.display = "none";
-        };
-        box.appendChild(row);
-      }
-    });
-    box.style.display = box.children.length ? "block" : "none";
+document.addEventListener("input", function(e) {
+  if (!e.target || e.target.id !== "fb-city") return;
+  const inp = e.target;
+  selectedCity = "";
+  clearTimeout(cityTimer);
+  let box = document.getElementById("city-box");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "city-box";
+    box.style.cssText = "background:#1e293b;border:1px solid #475569;border-radius:8px;max-height:160px;overflow-y:auto;margin-top:4px;";
+    inp.parentNode.insertBefore(box, inp.nextSibling);
   }
-
-  inp.addEventListener("input", render);
-  inp.addEventListener("focus", render);
-  inp.addEventListener("blur", function() {
-    setTimeout(function() { box.style.display = "none"; }, 200);
-  });
-  render();
+  const q = inp.value.trim();
+  if (q.length < 2) { box.style.display = "none"; return; }
+  cityTimer = setTimeout(() => loadCities(q, inp, box), 300);
 });
+function loadCities(q, inp, box) {
+  fetch(CITY_API + "?count=5&language=ru&name=" + encodeURIComponent(q))
+    .then(r => r.json())
+    .then(d => {
+      box.innerHTML = "";
+      (d.results || []).forEach(c => {
+        const label = c.name + (c.admin1 ? " (" + c.admin1 + ")" : "");
+        const row = document.createElement("div");
+        row.textContent = label;
+        row.style.cssText = "padding:10px;border-bottom:1px solid #334155;color:#fff;cursor:pointer;";
+        row.onpointerdown = e => { e.preventDefault(); inp.value = label; selectedCity = label; box.style.display = "none"; };
+        box.appendChild(row);
+      });
+      box.style.display = box.children.length ? "block" : "none";
+    });
+}
 
 function sendFeedback() {
-  const inp = document.getElementById("fb-city");
-  const rawCity = inp ? inp.value.trim() : "";
-  if (!CITY_REGIONS[rawCity]) {
-    alert("Выберите город из списка!");
-    return;
-  }
-  const city = rawCity + " (" + CITY_REGIONS[rawCity] + ")";
+  if (!selectedCity) { alert("Выберите город из списка!"); return; }
+  const city = selectedCity;
+  
   const btn = document.getElementById("send-btn");
   const rating = document.getElementById("fb-rating").value;
   const comment = document.getElementById("fb-comment").value;
