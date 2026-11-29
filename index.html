@@ -78,6 +78,18 @@
   const VK_CHAT_URL = "https://vk.me/join/lvtvkBddnYmCGh0tOwxxre_B3hK5CcwB1BA=";
   const ACCESS_KEY = "55d80f50-88d8-4350-a74f-662de740f2f1";
   let userGender = "", userAge = 0;
+  const friendScores = (() => {
+  const p = new URLSearchParams(window.location.search).get("f");
+  if (!p) return null;
+  const nums = p.split(",").map(Number);
+  return nums.length === 6 && nums.every(n => !isNaN(n)) ? nums : null;
+})();
+function getCompareUrl() {
+  const base = window.location.origin + window.location.pathname;
+  if (!finalData || !finalData.scores) return base;
+  const vals = new Array(finalData.dobro, finalData.neuro, finalData.emocEmp, finalData.privyaz, finalData.trevoga, finalData.stress);
+  return base + "?f=" + vals.join(",");
+}
 
   const questions = new Array(
     {t:"Я склонен доверять людям, пока они не докажут обратное.",s:1,r:0},
@@ -357,7 +369,8 @@ res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnH
       return `<div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px;"><span><b>${k}:</b> ${val} / ${max}</span>${avgHtml}</div><div style="position:relative;height:8px;background:#333;border-radius:4px;"><div style="width:${pct}%;height:100%;background:${col};border-radius:4px;"></div>${markHtml}</div></div>`;
     }).join("");
 
-    noteEl.innerHTML = `<div style="text-align:center;margin-bottom:14px;"><canvas id="radarChart" width="340" height="290" style="max-width:100%;"></canvas><div style="font-size:12px;color:#94a3b8;">🟦 Ваш профиль · 🟨 Эталон · 🟩 Целевая группа · ⬜ Среднее по базе
+    noteEl.innerHTML = `<div style="text-align:center;margin-bottom:14px;"><canvas id="radarChart" width="340" height="290" style="max-width:100%;"></canvas><div style="font-size:12px;color:#94a3b8;">🟦 Ваш профиль · 🟨 Эталон · 🟩 Целевая группа · ⬜ Среднее по базе · 🟪 Друг
+
 </div></div>` + barsHtml;
 
     const cv = document.getElementById("radarChart");
@@ -407,6 +420,10 @@ res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnH
       drawPoly(targRatios, "#22c55e", "rgba(34,197,94,0.18)", false);
     }
     drawPoly(userRatios, "#38bdf8", "rgba(56,189,248,0.3)", false);
+        if (friendScores) {
+      const friendRatios = scalesCfg.map((item, idx) => Math.min(1, friendScores.at(idx) / item.at(2)));
+      drawPoly(friendRatios, "#e879f9", "rgba(232,121,249,0.22)", false);
+    }
   }
   drawBars([]);
   const avgUrl = "https://" + "script.google." + "com/macros/s/" + "AKfycbwR3QQHD9SSKZhtseOSkVlq83mOXJ1ZrP1dDBvC6RxlXwoKXIySEkvYbT7cHIvrYGX7/exec";
@@ -499,7 +516,7 @@ res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnH
       savePng();
     };
     qr.onerror = savePng;
-    qr.src = "https://" + "api.qrserver." + "com/v1/create-qr-code/?size=120x120&data=" + encodeURIComponent(window.location.href);
+    qr.src = "https://" + "api.qrserver." + "com/v1/create-qr-code/?size=120x120&data=" + encodeURIComponent(getCompareUrl());
   };
   res.appendChild(imgBtn);
 
@@ -636,7 +653,7 @@ function sendFeedback() {
 
 async function shareResult() {
   const shareText = getShareText();
-  const shareUrl = "https://glek007.github.io/SP10Plus/";
+  const shareUrl = getCompareUrl();
   
   if (navigator.share) {
     try {
@@ -658,7 +675,7 @@ async function shareResult() {
   });
 }
   function copyResultBtn() {
-  const fullText = getShareText() + "\nПройти тест: " + window.location.href;
+  const fullText = getShareText() + "\nПройти тест: " + getCompareUrl();
   const btn = document.getElementById("copy-btn");
 
   const onSuccess = () => {
@@ -691,7 +708,7 @@ async function shareResult() {
  }
 
 function shareSocial(net) {
-  const url = encodeURIComponent(window.location.href);
+  const url = encodeURIComponent(getCompareUrl());
   const text = encodeURIComponent(getShareText());
   const title = encodeURIComponent("Мой результат в тесте СП-10+");
   const vkBase = "https://" + "vk." + "com/share.php?url=";
