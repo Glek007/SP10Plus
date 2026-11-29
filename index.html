@@ -404,7 +404,11 @@ document.addEventListener("focusin", function(e) {
   const rawCity = document.getElementById("fb-city").value.trim();
   const autoRegion = CITY_REGIONS[rawCity] || "";
   const city = autoRegion && autoRegion !== rawCity ? rawCity + " (" + autoRegion + ")" : rawCity;
-
+      if (!CITY_REGIONS[rawCity]) {
+    alert("Пожалуйста, выберите город из выпадающего списка!");
+    return;
+      }
+    
     btn.disabled = true;
     btn.textContent = "Отправка...";
   const GS_URL = "https://" + "script.google." + "com/macros/s/" + "AKfycbwR3QQHD9SSKZhtseOSkVlq83mOXJ1ZrP1dDBvC6RxlXwoKXIySEkvYbT7cHIvrYGX7/exec";
