@@ -409,7 +409,8 @@ function sendFeedback() {
   }
   var city = rawCity + " (" + CITY_REGIONS[rawCity] + ")";
   var btn = document.querySelector("button[onclick*='sendFeedback']");
-  var ratingEl = document.querySelector("select");
+  var allSelects = document.querySelectorAll("select");
+  var ratingEl = allSelects[allSelects.length - 1];
   var commentEl = document.querySelector("textarea");
   var rating = ratingEl ? ratingEl.value : "";
   var comment = commentEl ? commentEl.value : "";
