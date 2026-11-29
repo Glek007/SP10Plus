@@ -324,6 +324,22 @@ finalData = { target: inTarget ? "ЦЕЛЕВАЯ" : "НЕ ЦЕЛЕВАЯ", inTar
 
 const resetBtnHtml = `<button type="button" style="background:#444; margin-top:16px;" onclick="resetTest()">🔄 Пройти тест заново</button>`;
 res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnHtml;
+  const avgUrl = "https://" + "script.google." + "com/macros/s/" + "AKfycbwR3QQHD9SSKZhtseOSkVlq83mOXJ1ZrP1dDBvC6RxlXwoKXIySEkvYbT7cHIvrYGX7/exec";
+  fetch(avgUrl).then(r => r.json()).then(rows => {
+    if (!Array.isArray(rows) || !rows.length) return;
+    const keys = new Array(
+      new Array("Доброжелательность", dobro), new Array("Нейротизм", neuro), new Array("Эмпатия", emocEmp),
+      new Array("Привязанность", privyaz), new Array("Тревожность", trevoga), new Array("Стресс", stress)
+    );
+    const items = keys.map(pair => {
+      const k = pair.at(0), val = pair.at(1);
+      const avg = (rows.reduce((s, r) => s + Number(Reflect.get(r, k) || 0), 0) / rows.length).toFixed(1);
+      const diff = val > avg ? "выше среднего" : (val < avg ? "ниже среднего" : "ровно среднее");
+      return `<div>• <b>${k}:</b> ${val} баллов <span style="color:#94a3b8;font-size:13px;">(среднее по базе: ${avg} — ${diff})</span></div>`;
+    }).join("");
+    const noteEl = res.querySelector(".note");
+    if (noteEl) noteEl.innerHTML = items;
+  }).catch(() => {});
 
   }
 const CITY_API = "https://" + "geocoding-api.open-meteo." + "com/v1/search";
@@ -407,7 +423,7 @@ function sendFeedback() {
     if (finished) return;
     finished = true;
     btn.classList.add("hidden");
-    let doneHtml = `<p class="ok">Спасибо! Ваш отзыв и статистика отправлены.</p>`;
+    let doneHtml = `<p class="ok">Спасибо! Ваш отзыв и статистика отправлены.</p>`;    doneHtml += '<a href="map.html" style="display:block;text-align:center;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;text-decoration:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:10px;">🌍 Посмотреть свой город на карте</a>';
     if (finalData.inTarget) {
       doneHtml += `<a class="tg-btn" href="${VK_CHAT_URL}" target="_blank">Перейти в закрытый чат ВКонтакте протокола</a>`;
     }
