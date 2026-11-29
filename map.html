@@ -429,8 +429,7 @@ window.downloadCSV = function() {
   allRows.forEach(function(r) {
     lines.push(keys.map(function(k) { return '"' + String(r[k] || "").replace(/"/g, '""') + '"'; }).join(";"));
   });
-  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a");
+  const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), lines.join("\n")], { type: "text/csv;charset=utf-8;" });
   a.href = URL.createObjectURL(blob);
   a.download = "sp10plus_data.csv";
   a.click();
