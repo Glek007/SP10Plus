@@ -493,26 +493,34 @@ function startMap() {
   renderMarkers();
 }
 
-const heatScript = document.createElement("script");
-heatScript.src = "https://" + "unpkg." + "com/leaflet.heat@0.2.0/dist/leaflet-heat.js";
-document.head.appendChild(heatScript);
-
 const origRenderMarkers = renderMarkers;
 renderMarkers = async function() {
   await origRenderMarkers();
   const mode = document.getElementById("filterMode").value;
-  if (mode === "heat" && window.L && L.heatLayer) {
+  if (mode === "heat") {
     markersLayer.clearLayers();
-    const pts = [];
+    const counts = {};
     for (const r of allRows) {
       const pt = await resolveCoords(r);
-      if (pt) pts.push([pt.lat, pt.lng, 0.8]);
+      if (!pt) continue;
+      const k = pt.lat.toFixed(2) + "," + pt.lng.toFixed(2);
+      if (!counts[k]) counts[k] = { lat: pt.lat, lng: pt.lng, n: 0 };
+      counts[k].n++;
     }
-    L.heatLayer(pts, { radius: 28, blur: 18 }).addTo(markersLayer);
+    const maxN = Math.max(1, ...Object.values(counts).map(c => c.n));
+    Object.values(counts).forEach(c => {
+      const ratio = c.n / maxN;
+      const col = ratio > 0.6 ? "#ef4444" : (ratio > 0.25 ? "#f59e0b" : "#8b5cf6");
+      L.circleMarker([c.lat, c.lng], {
+        radius: 18 + ratio * 26,
+        stroke: false,
+        fillColor: col,
+        fillOpacity: 0.48
+      }).bindTooltip(`Участников: ${c.n}`).addTo(markersLayer);
+    });
   }
   renderAdvancedAnalytics();
 };
-
 function renderAdvancedAnalytics() {
   const scales = ["Тревожность", "Стресс", "Нейротизм", "Эмпатия", "Доброжелательность", "Привязанность"];
   const maxS = new Array(24, 20, 30, 28, 36, 30);
