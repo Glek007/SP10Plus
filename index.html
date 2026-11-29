@@ -340,6 +340,13 @@ res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnH
     const noteEl = res.querySelector(".note");
     if (noteEl) noteEl.innerHTML = items;
   }).catch(() => {});
+  if (localStorage.getItem("sp10_sent") === "1") {
+    document.getElementById("send-btn").classList.add("hidden");
+    let sentHtml = '<p class="ok">Спасибо! Ваш отзыв и статистика уже отправлены.</p>';
+    sentHtml += '<a href="map.html" style="display:block;text-align:center;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;text-decoration:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:10px;">🌍 Посмотреть свой город на карте</a>';
+    if (finalData.inTarget) sentHtml += `<a class="tg-btn" href="${VK_CHAT_URL}" target="_blank">Перейти в закрытый чат ВКонтакте протокола</a>`;
+    document.getElementById("fb-done").innerHTML = sentHtml;
+  }
 
   }
 const CITY_API = "https://" + "geocoding-api.open-meteo." + "com/v1/search";
@@ -427,7 +434,8 @@ function sendFeedback() {
     if (finalData.inTarget) {
       doneHtml += `<a class="tg-btn" href="${VK_CHAT_URL}" target="_blank">Перейти в закрытый чат ВКонтакте протокола</a>`;
     }
-    document.getElementById("fb-done").innerHTML = doneHtml;
+    document.getElementById("fb-done").innerHTML = doneHtml; localStorage.setItem("sp10_sent", "1");
+
   }
 
   const timer = setTimeout(showSuccess, 4000);
@@ -550,6 +558,7 @@ function resetTest() {
   localStorage.removeItem("sp10_started");
   localStorage.removeItem("sp10_answers");
   localStorage.removeItem("sp10_finished");
+  localStorage.removeItem("sp10_sent");
   location.reload();
 }
 
