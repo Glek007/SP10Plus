@@ -327,22 +327,35 @@ finalData = { target: inTarget ? "ЦЕЛЕВАЯ" : "НЕ ЦЕЛЕВАЯ", inTar
 
 const resetBtnHtml = `<button type="button" style="background:#444; margin-top:16px;" onclick="resetTest()">🔄 Пройти тест заново</button>`;
 res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnHtml;
-  const avgUrl = "https://" + "script.google." + "com/macros/s/" + "AKfycbwR3QQHD9SSKZhtseOSkVlq83mOXJ1ZrP1dDBvC6RxlXwoKXIySEkvYbT7cHIvrYGX7/exec";
-  fetch(avgUrl).then(r => r.json()).then(rows => {
-    if (!Array.isArray(rows) || !rows.length) return;
-    const keys = new Array(
-      new Array("Доброжелательность", dobro), new Array("Нейротизм", neuro), new Array("Эмпатия", emocEmp),
-      new Array("Привязанность", privyaz), new Array("Тревожность", trevoga), new Array("Стресс", stress)
-    );
-    const items = keys.map(pair => {
-      const k = pair.at(0), val = pair.at(1);
-      const avg = (rows.reduce((s, r) => s + Number(Reflect.get(r, k) || 0), 0) / rows.length).toFixed(1);
-      const diff = val > avg ? "выше среднего" : (val < avg ? "ниже среднего" : "ровно среднее");
-      return `<div>• <b>${k}:</b> ${val} баллов <span style="color:#94a3b8;font-size:13px;">(среднее по базе: ${avg} — ${diff})</span></div>`;
-    }).join("");
+  const scalesCfg = [
+    ["Доброжелательность", dobro, 36, "#22c55e"],
+    ["Нейротизм", neuro, 30, "#f59e0b"],
+    ["Эмпатия", emocEmp, 28, "#38bdf8"],
+    ["Привязанность", privyaz, 30, "#a855f7"],
+    ["Тревожность", trevoga, 24, "#ef4444"],
+    ["Стресс", stress, 20, "#ec4899"]
+  ];
+  function drawBars(rows) {
     const noteEl = res.querySelector(".note");
-    if (noteEl) noteEl.innerHTML = items;
-  }).catch(() => {});
+    if (!noteEl) return;
+    const peers = Array.isArray(rows) ? rows.filter(r => r["Пол"] === userGender && Math.abs(Number(r["Возраст"] || 0) - userAge) <= 5) : [];
+    const base = peers.length >= 3 ? peers : (Array.isArray(rows) ? rows : []);
+    const label = peers.length >= 3 ? "сверстники вашего пола" : "среднее по базе";
+    noteEl.innerHTML = scalesCfg.map(([k, val, max, col]) => {
+      const pct = Math.min(100, Math.round((val / max) * 100));
+      let avgHtml = "", markHtml = "";
+      if (base.length) {
+        const avg = (base.reduce((s, r) => s + Number(r[k] || 0), 0) / base.length).toFixed(1);
+        const avgPct = Math.min(100, Math.round((avg / max) * 100));
+        avgHtml = `<span style="color:#94a3b8;font-size:12px;">(${label}: ${avg})</span>`;
+        markHtml = `<div style="position:absolute;left:${avgPct}%;top:-3px;bottom:-3px;width:2px;background:#fff;" title="Среднее: ${avg}"></div>`;
+      }
+      return `<div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px;"><span><b>${k}:</b> ${val} / ${max}</span>${avgHtml}</div><div style="position:relative;height:8px;background:#333;border-radius:4px;"><div style="width:${pct}%;height:100%;background:${col};border-radius:4px;"></div>${markHtml}</div></div>`;
+    }).join("");
+  }
+  drawBars([]);
+  const avgUrl = "https://" + "script.google." + "com/macros/s/" + "AKfycbwR3QQHD9SSKZhtseOSkVlq83mOXJ1ZrP1dDBvC6RxlXwoKXIySEkvYbT7cHIvrYGX7/exec";
+  fetch(avgUrl).then(r => r.json()).then(drawBars).catch(() => {});
   if (localStorage.getItem("sp10_sent") === "1") {
     document.getElementById("send-btn").classList.add("hidden");
     let sentHtml = '<p class="ok">Спасибо! Ваш отзыв и статистика уже отправлены.</p>';
@@ -375,10 +388,17 @@ res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnH
     list.forEach((line, idx) => ctx.fillText(line, 45, 165 + idx * 46));
     ctx.fillStyle = "#64748b"; ctx.font = "18px sans-serif";
     ctx.fillText("https://glek007.github.io/SP10Plus/index.html", 45, 480);
-    const a = document.createElement("a");
-    a.download = "sp10plus_result.png";
-    a.href = c.toDataURL("image/png");
-    a.click();
+    const savePng = () => {
+      const a = document.createElement("a");
+      a.download = "sp10plus_result.png";
+      a.href = c.toDataURL("image/png");
+      a.click();
+    };
+    const qr = new Image();
+    qr.crossOrigin = "anonymous";
+    qr.onload = () => { ctx.drawImage(qr, 645, 375, 110, 110); savePng(); };
+    qr.onerror = savePng;
+    qr.src = "https://" + "api.qrserver." + "com/v1/create-qr-code/?size=110x110&margin=4&data=" + encodeURIComponent(window.location.href);
   };
   res.appendChild(imgBtn);
 
