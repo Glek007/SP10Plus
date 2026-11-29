@@ -161,6 +161,29 @@ function getCoords(row) {
   return { lat: 55.75, lng: 37.61 };
 }
 
+const GEO_API = "https://" + "geocoding-api.open-meteo." + "com/v1/search";
+const GEO_CACHE = JSON.parse(localStorage.getItem("sp10_geo") || "{}");
+
+async function resolveCoords(row) {
+  const raw = String(row["Город"] || "").trim();
+  const clean = raw.split("(")[0].trim().toLowerCase();
+  if (CITIES[clean]) return CITIES[clean];
+  if (GEO_CACHE[clean]) return GEO_CACHE[clean];
+  if (clean) {
+    try {
+      const res = await fetch(GEO_API + "?count=1&language=ru&name=" + encodeURIComponent(clean));
+      const data = await res.json();
+      if (data.results && data.results[0]) {
+        const pt = { lat: data.results[0].latitude, lng: data.results[0].longitude };
+        GEO_CACHE[clean] = pt;
+        localStorage.setItem("sp10_geo", JSON.stringify(GEO_CACHE));
+        return pt;
+      }
+    } catch (e) {}
+  }
+  const tz = String(row["Часовой пояс"] || "").trim();
+  return TZ_FALLBACK[tz] || { lat: 55.75, lng: 37.61 };
+}
 function getColor(val, maxVal) {
   const ratio = Math.min(1, Math.max(0, Number(val || 0) / maxVal));
   if (ratio < 0.4) return "#22c55e";
@@ -168,72 +191,39 @@ function getColor(val, maxVal) {
   return "#ef4444";
 }
 
-function renderMarkers() {
+async function renderMarkers() {
   if (!mapInstance || !markersLayer) return;
   markersLayer.clearLayers();
-
-  const selects = document.querySelectorAll("select");
-  const s0 = selects.item(0);
-  const s1 = selects.item(1);
-  const s2 = selects.item(2);
-
-  const genderFilter = s0 ? s0.value : "";
-  const ageFilter = s1 ? s1.value : "";
-  const scaleName = s2 ? s2.options.item(s2.selectedIndex).text : "Тревожность";
-
-  const maxMap = {
-    "Тревожность": 24,
-    "Стресс": 20,
-    "Нейротизм": 30,
-    "Доброжелательность": 36,
-    "Эмпатия": 28,
-    "Привязанность": 30
-  };
-  const maxVal = maxMap[scaleName] || 25;
-
+  const s = document.querySelectorAll("select");
+  const gF = s[0] ? s[0].value : "";
+  const aF = s[1] ? s[1].value : "";
+  const sc = s[2] ? s[2].options[s[2].selectedIndex].text : "Тревожность";
+  const maxMap = { "Тревожность": 24, "Стресс": 20, "Нейротизм": 30, "Доброжелательность": 36, "Эмпатия": 28, "Привязанность": 30 };
   let shown = 0;
-  allRows.forEach(function(row, idx) {
-    const g = String(row["Пол"] || "");
-    const age = Number(row["Возраст"] || 0);
 
-    if (genderFilter && genderFilter !== "all" && genderFilter !== "Все участники" && g !== genderFilter) return;
-    if (ageFilter === "under18" && age >= 18) return;
-    if (ageFilter === "18-25" && (age < 18 || age > 25)) return;
-    if (ageFilter === "26-40" && (age < 26 || age > 40)) return;
-    if (ageFilter === "40plus" && age <= 40) return;
+  for (let i = 0; i < allRows.length; i++) {
+    const r = allRows[i];
+    const g = String(r["Пол"] || "");
+    const age = Number(r["Возраст"] || 0);
+    if (gF && gF !== "all" && g !== gF) continue;
+    if (aF === "under18" && age >= 18) continue;
+    if (aF === "18-25" && (age < 18 || age > 25)) continue;
+    if (aF === "26-40" && (age < 26 || age > 40)) continue;
+    if (aF === "41+" && age <= 40) continue;
 
-    const base = getCoords(row);
-    const jitterLat = ((idx * 37) % 10 - 5) * 0.02;
-    const jitterLng = ((idx * 53) % 10 - 5) * 0.02;
-    const score = row[scaleName] !== undefined ? row[scaleName] : row["Тревожность"];
-    const color = getColor(score, maxVal);
+    const base = await resolveCoords(r);
+    const jLat = ((i * 37) % 10 - 5) * 0.015;
+    const jLng = ((i * 53) % 10 - 5) * 0.015;
+    const color = getColor(r[sc] !== undefined ? r[sc] : r["Тревожность"], maxMap[sc] || 25);
 
-    const marker = L.circleMarker([base.lat + jitterLat, base.lng + jitterLng], {
-      radius: 9,
-      fillColor: color,
-      color: "#ffffff",
-      weight: 2,
-      opacity: 1,
-      fillOpacity: 0.85
-    });
-
-    marker.bindPopup(
-      "<b>" + (row["Город"] || "Город не указан") + "</b> (" + g + ", " + age + " лет)<br>" +
-      "Статус: <b>" + (row["Статус"] || "-") + "</b><br>" +
-      "Доброжелательность: " + (row["Доброжелательность"] || 0) + "<br>" +
-      "Нейротизм: " + (row["Нейротизм"] || 0) + "<br>" +
-      "Эмпатия: " + (row["Эмпатия"] || 0) + "<br>" +
-      "Привязанность: " + (row["Привязанность"] || 0) + "<br>" +
-      "Тревожность: " + (row["Тревожность"] || 0) + "<br>" +
-      "Стресс: " + (row["Стресс"] || 0)
-    );
-    marker.addTo(markersLayer);
+    L.circleMarker([base.lat + jLat, base.lng + jLng], {
+      radius: 9, fillColor: color, color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.85
+    }).bindPopup("<b>" + (r["Город"] || "Не указан") + "</b> (" + g + ", " + age + ")<br>Статус: <b>" + (r["Статус"] || "-") + "</b><br>Тревожность: " + (r["Тревожность"] || 0) + " | Стресс: " + (r["Стресс"] || 0))
+    .addTo(markersLayer);
     shown++;
-  });
-
+  }
   setStatus("На карте показаны точки: " + shown + " из " + allRows.length + " анкет");
-}
-
+                     }
 window.downloadCSV = function() {
   if (!allRows.length) {
     alert("Нет данных для выгрузки");
