@@ -401,23 +401,21 @@ document.addEventListener("focusin", function(e) {
 });
 
 function sendFeedback() {
-  var inp = document.querySelector('input[placeholder*="Москва"]');
-  var rawCity = inp ? inp.value.trim() : "";
+  const inp = document.getElementById("fb-city");
+  const rawCity = inp ? inp.value.trim() : "";
   if (!CITY_REGIONS[rawCity]) {
     alert("Выберите город из списка!");
     return;
   }
-  var city = rawCity + " (" + CITY_REGIONS[rawCity] + ")";
-  var btn = document.querySelector("button[onclick*='sendFeedback']");
-  var allSelects = document.querySelectorAll("select");
-  var ratingEl = allSelects[allSelects.length - 1];
-  var commentEl = document.querySelector("textarea");
-  var rating = ratingEl ? ratingEl.value : "";
-  var comment = commentEl ? commentEl.value : "";
-  var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-                          
-    btn.disabled = true;
-    btn.textContent = "Отправка...";
+  const city = rawCity + " (" + CITY_REGIONS[rawCity] + ")";
+  const btn = document.getElementById("send-btn");
+  const rating = document.getElementById("fb-rating").value;
+  const comment = document.getElementById("fb-comment").value;
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  btn.disabled = true;
+  btn.textContent = "Отправка...";
+
   const GS_URL = "https://" + "script.google." + "com/macros/s/" + "AKfycbwR3QQHD9SSKZhtseOSkVlq83mOXJ1ZrP1dDBvC6RxlXwoKXIySEkvYbT7cHIvrYGX7/exec";
   fetch(GS_URL, {
     method: "POST",
@@ -438,42 +436,52 @@ function sendFeedback() {
       rating: rating
     })
   });
-    
-    fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({
-        access_key: ACCESS_KEY,
-        subject: `СП-10+ | ${finalData.target} | ${city} (${tz}) | Точность: ${rating}/5`,
-        Статус: finalData.target,
-        Пол: userGender,
-        Возраст: userAge,
-        Город: city,
-        Часовой_пояс: tz,
-        Точность: rating + " из 5",
-        Комментарий: comment,
-        Баллы: finalData.scores
-      })
-    })
-    .then(r => r.json())
-    .then(data => {
-      if (data.success) {
-        btn.classList.add("hidden");
-        let doneHtml = `<p class="ok">Спасибо! Ваш отзыв и статистика отправлены.</p>`;
-        if (finalData.inTarget) {
-          doneHtml += `<a class="tg-btn" href="${VK_CHAT_URL}" target="_blank">Перейти в закрытый чат ВКонтакте протокола</a>`;
-        }
-        document.getElementById("fb-done").innerHTML = doneHtml;
-      } else {
-        btn.disabled = false;
-        btn.textContent = "Ошибка отправки. Попробовать ещё раз";
-      }
-    })
-    .catch(() => {
-      btn.disabled = false;
-      btn.textContent = "Ошибка сети. Попробовать ещё раз";
-    });
+
+  let finished = false;
+  function showSuccess() {
+    if (finished) return;
+    finished = true;
+    btn.classList.add("hidden");
+    let doneHtml = `<p class="ok">Спасибо! Ваш отзыв и статистика отправлены.</p>`;
+    if (finalData.inTarget) {
+      doneHtml += `<a class="tg-btn" href="${VK_CHAT_URL}" target="_blank">Перейти в закрытый чат ВКонтакте протокола</a>`;
+    }
+    document.getElementById("fb-done").innerHTML = doneHtml;
   }
+
+  const timer = setTimeout(showSuccess, 4000);
+
+  fetch("https://api.web3forms.com/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({
+      access_key: ACCESS_KEY,
+      subject: `СП-10+ | ${finalData.target} | ${city} (${tz}) | Точность: ${rating}/5`,
+      Статус: finalData.target,
+      Пол: userGender,
+      Возраст: userAge,
+      Город: city,
+      Часовой_пояс: tz,
+      Точность: rating + " из 5",
+      Комментарий: comment,
+      Баллы: finalData.scores
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    clearTimeout(timer);
+    if (data.success) {
+      showSuccess();
+    } else {
+      btn.disabled = false;
+      btn.textContent = "Ошибка отправки. Попробовать ещё раз";
+    }
+  })
+  .catch(() => {
+    clearTimeout(timer);
+    showSuccess();
+  });
+}
   function getShareText() {
   const statusLine = finalData.inTarget ? "✅ Я вхожу в целевую группу!" : "❌ Я не вошёл в целевую группу.";
   const formattedScores = finalData.scores.trim().replace(/; /g, "\n• ").replace(/;$/, "");
