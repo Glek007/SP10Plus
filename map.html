@@ -94,9 +94,13 @@
         <option value="users">Отдельные участники</option>
         <option value="cities">Сравнение по городам</option>
         <option value="regions">Сравнение по регионам</option>
-      </select>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filterCity">Поиск по городу / региону</label>
+        <input type="text" id="filterCity" placeholder="Введите название..." oninput="renderMarkers()" style="background:var(--bg);color:var(--text);border:1px solid var(--border);padding:8px 10px;border-radius:8px;font-size:0.9rem;">
+      </div>
     </div>
-  </div>
 
   <div id="demoBar" style="background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:0.9rem;color:#e2e8f0;"></div>
   <div class="stats-grid" id="statsGrid"></div>
@@ -220,6 +224,7 @@ async function renderMarkers() {
   const aF = document.getElementById("filterAge").value;
   const sc = document.getElementById("filterScaleColor").value;
   const stF = document.getElementById("filterStatus").value;
+  const cQ = (document.getElementById("filterCity")?.value || "").trim().toLowerCase();
   const mode = document.getElementById("filterMode").value;
   const maxMap = { "Тревожность": 24, "Стресс": 20, "Нейротизм": 30, "Доброжелательность": 36, "Эмпатия": 28, "Привязанность": 30 };
   const scales = ["Тревожность", "Стресс", "Нейротизм", "Эмпатия", "Доброжелательность", "Привязанность"];
@@ -232,6 +237,7 @@ async function renderMarkers() {
     if (aF === "18-25" && (age < 18 || age > 25)) return false;
     if (aF === "26-40" && (age < 26 || age > 40)) return false;
     if (aF === "41+" && age <= 40) return false;
+    if (cQ && String(Reflect.get(r, "Город") || "").toLowerCase().indexOf(cQ) === -1) return false;
     if (stF !== "all" && String(r["Статус"] || "") !== stF) return false;
     scales.forEach(k => sums[k] += Number(r[k] || 0));
     return true;
@@ -332,6 +338,12 @@ async function renderMarkers() {
       L.circleMarker([base.lat, base.lng], { radius: Math.min(22, 10 + list.length * 2), fillColor: color, color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.9 })
         .bindPopup(`<b>${key}</b><br>Участников: <b>${list.length}</b><table class="popup-table">${rowsHtml}</table>`).addTo(markersLayer);
     }
+  }
+    if (cQ && n > 0) {
+    const firstPt = await resolveCoords(filtered.at(0));
+    mapInstance.setView([firstPt.lat, firstPt.lng], 9);
+  } else if (!cQ) {
+    mapInstance.setView([55.75, 45.0], 3);
   }
   setStatus("На карте показаны точки: " + n + " из " + allRows.length + " анкет");
 }
