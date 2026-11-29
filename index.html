@@ -66,6 +66,10 @@
     <input type="number" id="user-age" min="1" max="120" placeholder="Введите возраст">
         <div id="friendBanner" class="hidden" style="background:rgba(232,121,249,0.14);border:1px solid #e879f9;color:#f5d0fe;padding:12px 14px;border-radius:10px;margin:12px 0;font-size:14px;">👥 <b>Вас пригласил друг сравнить результаты!</b> Пройдите тест до конца, чтобы наложить ваши профили на одну «паутинку».</div>
     <button type="button" onclick="checkAccess()">Начать тест</button>
+        <details style="margin-top:14px;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px 14px;font-size:13px;color:#cbd5e1;text-align:left;">
+      <summary style="cursor:pointer;font-weight:bold;color:#38bdf8;">📚 О методике СП-10+</summary>
+      <p style="margin:8px 0 0;line-height:1.5;">Опросник СП-10+ оценивает 6 ключевых параметров эмоционально-личностного профиля: <b>Доброжелательность</b> (открытость и теплоту в общении), <b>Нейротизм</b> (эмоциональную реактивность), <b>Эмоциональную эмпатию</b> (сопереживание), <b>Надёжную привязанность</b>, <b>Тревожность</b> и уровень текущего <b>Стресса</b>. Алгоритм сопоставляет ваш профиль с научным эталоном и открытой базой участников.</p>
+    </details>
     <a href="map.html" style="display:block; text-align:center; background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; text-decoration:none; padding:12px; border-radius:8px; font-weight:bold; margin-top:10px;">🌍 Глобальная карта исследования психики</a>
     <div id="gate-msg" class="err"></div>
   </div>
@@ -762,8 +766,73 @@ function resetTest() {
       finishTest();
     }
   }
+
 })();
-  
+  document.addEventListener("click", function(e) {
+  const btn = e.target.closest("button");
+  if (!btn || !btn.textContent.includes("Результат")) return;
+  setTimeout(() => {
+    for (let i = 1; i <= 38; i++) {
+      if (!document.querySelector(`input[name="q${i}"]:checked`)) {
+        const el = document.querySelector(`input[name="q${i}"]`)?.closest("div");
+        if (el) {
+          el.style.outline = "2px solid #f43f5e";
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        break;
+      }
+    }
+  }, 50);
+}, true);
+
+const origFinish = finishTest;
+finishTest = function() {
+  origFinish();
+  const res = document.getElementById("result-screen");
+  if (!res || !finalData) return;
+
+  if (friendScores && !document.getElementById("simBadge")) {
+    const maxS = new Array(36, 30, 28, 30, 24, 20);
+    const cur = new Array(finalData.dobro, finalData.neuro, finalData.emocEmp, finalData.privyaz, finalData.trevoga, finalData.stress);
+    const diff = cur.reduce((s, v, i) => s + Math.abs(v - friendScores.at(i)) / maxS.at(i), 0) / 6;
+    const pct = Math.max(0, Math.round((1 - diff) * 100));
+    const badge = document.createElement("div");
+    badge.id = "simBadge";
+    badge.style.cssText = "background:rgba(232,121,249,0.15);border:1px solid #e879f9;color:#f5d0fe;padding:12px;border-radius:10px;margin:12px 0;text-align:center;font-size:16px;";
+    badge.innerHTML = `🤝 <b>Схожесть профилей с другом: ${pct}%</b>`;
+    res.insertBefore(badge, res.firstChild);
+  }
+
+  const dlBtn = Array.from(res.querySelectorAll("button")).find(b => b.textContent.includes("Скачать карточку"));
+  if (dlBtn && !document.getElementById("cardThemeSel")) {
+    const sel = document.createElement("select");
+    sel.id = "cardThemeSel";
+    sel.style.cssText = "background:#1e293b;color:#f8fafc;border:1px solid #475569;padding:8px 12px;border-radius:8px;margin-top:10px;margin-right:8px;font-size:14px;";
+    sel.innerHTML = `<option value="dark">🌑 Тёмный фон карточки</option><option value="light">☀️ Светлый фон карточки</option><option value="grad">🌌 Градиентный фон</option>`;
+    dlBtn.parentNode.insertBefore(sel, dlBtn);
+
+    const origClick = dlBtn.onclick;
+    dlBtn.onclick = function() {
+      const theme = sel.value;
+      if (theme === "dark") return origClick();
+      const origFill = CanvasRenderingContext2D.prototype.fillRect;
+      CanvasRenderingContext2D.prototype.fillRect = function(x, y, w, h) {
+        if (w === 840 && h === 520) {
+          if (theme === "light") {
+            this.fillStyle = "#f1f5f9";
+          } else {
+            const g = this.createLinearGradient(0, 0, 840, 520);
+            g.addColorStop(0, "#1e1b4b"); g.addColorStop(1, "#0f172a");
+            this.fillStyle = g;
+          }
+        }
+        return origFill.call(this, x, y, w, h);
+      };
+      origClick();
+      setTimeout(() => { CanvasRenderingContext2D.prototype.fillRect = origFill; }, 500);
+    };
+  }
+};
 </script>
 </body>
 </html>
