@@ -90,10 +90,10 @@
     </div>
     <div class="filter-group">
       <label for="filterMode">Режим анализа</label>
-      <select id="filterMode" onchange="renderMarkers()">
-        <option value="users">Отдельные участники</option>
-        <option value="cities">Сравнение по городам</option>
-        <option value="regions">Сравнение по регионам</option>
+        <select id="filterMode" onchange="renderMarkers()">
+          <option value="cities">Сравнение по городам (среднее)</option>
+          <option value="regions">Сравнение по регионам (среднее)</option>
+          <option value="users">Отдельные участники</option>
         </select>
       </div>
       <div class="filter-group">
@@ -240,7 +240,15 @@ async function renderMarkers() {
     if (aF === "18-25" && (age < 18 || age > 25)) return false;
     if (aF === "26-40" && (age < 26 || age > 40)) return false;
     if (aF === "41+" && age <= 40) return false;
-    if (cQ && String(Reflect.get(r, "Город") || "").toLowerCase().indexOf(cQ) === -1) return false;
+    if (cQ) {
+      const rawCity = String(Reflect.get(r, "Город") || "").trim().toLowerCase();
+      const cityOnly = rawCity.split("(").at(0).trim();
+      const m = rawCity.match(/\(([^)]+)\)/);
+      const regOnly = m ? m.at(1).trim() : "";
+      const exact = rawCity === cQ || cityOnly === cQ || regOnly === cQ;
+      const partial = cQ.length >= 3 && (cityOnly.startsWith(cQ) || regOnly.startsWith(cQ));
+      if (!exact && !partial) return false;
+    }
     if (stF !== "all" && String(r["Статус"] || "") !== stF) return false;
     scales.forEach(k => sums[k] += Number(r[k] || 0));
     return true;
@@ -392,8 +400,10 @@ async function renderMarkers() {
         .bindPopup(`<b>${key}</b><br>Участников: <b>${list.length}</b><table class="popup-table">${rowsHtml}</table>`).addTo(markersLayer);
     }
   }
-    if (cQ && n > 0) {
-    const firstPt = await resolveCoords(filtered.at(0));
+  if (cQ && n > 0) {
+    const bestCity = citiesTop.length ? citiesTop.at(0).at(0) : "";
+    const targetRow = filtered.find(r => String(Reflect.get(r, "Город") || "").split("(").at(0).trim() === bestCity) || filtered.at(0);
+    const firstPt = await resolveCoords(targetRow);
     mapInstance.setView([firstPt.lat, firstPt.lng], 9);
   } else if (!cQ) {
     mapInstance.setView([55.75, 45.0], 3);
@@ -437,12 +447,10 @@ function startMap() {
   fetch(SCRIPT_URL)
     .then(function(r) { return r.json(); })
     .then(function(data) {
-      allRows = Array.isArray(data) ? data : [];
-            const opts = new Set();
       allRows.forEach(r => {
         const raw = String(Reflect.get(r, "Город") || "").trim();
         if (raw) {
-          opts.add(raw.split("(").at(0).trim());
+          opts.add(raw);
           const m = raw.match(/\(([^)]+)\)/);
           if (m) opts.add(m.at(1).trim());
         }
