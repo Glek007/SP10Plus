@@ -424,13 +424,14 @@ res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnH
   imgBtn.textContent = "📸 Скачать карточку с результатом";
   imgBtn.onclick = function() {
     const c = document.createElement("canvas");
-    c.width = 800; c.height = 520;
+    c.width = 840; c.height = 520;
     const ctx = c.getContext("2d");
-    ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, 800, 520);
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, 840, 520);
     ctx.fillStyle = "#38bdf8"; ctx.font = "bold 30px sans-serif";
     ctx.fillText("Мой профиль — Тест СП-10+", 45, 65);
     ctx.fillStyle = "#94a3b8"; ctx.font = "20px sans-serif";
     ctx.fillText("Статус: " + finalData.target + " · Время: " + testDurationSec + " сек.", 45, 105);
+
     const list = new Array(
       "Доброжелательность: " + dobro + " / 36",
       "Нейротизм: " + neuro + " / 30",
@@ -439,21 +440,53 @@ res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnH
       "Тревожность: " + trevoga + " / 24",
       "Стресс: " + stress + " / 20"
     );
-    ctx.fillStyle = "#f8fafc"; ctx.font = "24px sans-serif";
+    ctx.fillStyle = "#f8fafc"; ctx.font = "23px sans-serif";
     list.forEach((line, idx) => ctx.fillText(line, 45, 165 + idx * 46));
-    ctx.fillStyle = "#64748b"; ctx.font = "18px sans-serif";
-    ctx.fillText("https://glek007.github.io/SP10Plus/index.html", 45, 480);
-    const savePng = () => {
-      const a = document.createElement("a");
-      a.download = "sp10plus_result.png";
-      a.href = c.toDataURL("image/png");
-      a.click();
+
+    const cx = 635, cy = 275, R = 90;
+    const labels = new Array("Доброжелат.", "Нейротизм", "Эмпатия", "Привязан.", "Тревожность", "Стресс");
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 1;
+    for (let st = 1; st <= 4; st++) {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI) / 3, r = (R * st) / 4;
+        const x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.closePath(); ctx.stroke();
+    }
+    ctx.font = "12px sans-serif"; ctx.fillStyle = "#cbd5e1";
+    labels.forEach((lbl, i) => {
+      const ang = -Math.PI / 2 + (i * Math.PI) / 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.cos(ang), cy + R * Math.sin(ang)); ctx.stroke();
+      ctx.textAlign = Math.abs(Math.cos(ang)) < 0.1 ? "center" : (Math.cos(ang) > 0 ? "left" : "right");
+      ctx.fillText(lbl, cx + (R + 12) * Math.cos(ang), cy + (R + 12) * Math.sin(ang) + 4);
+    });
+
+    const drawPoly = (rats, stroke, fill, dash) => {
+      ctx.save(); ctx.beginPath();
+      if (dash) ctx.setLineDash(new Array(4, 4));
+      rats.forEach((rat, i) => {
+        const ang = -Math.PI / 2 + (i * Math.PI) / 3;
+        const x = cx + R * Math.min(1, rat) * Math.cos(ang), y = cy + R * Math.min(1, rat) * Math.sin(ang);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+      ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
     };
-    const qr = new Image();
-    qr.crossOrigin = "anonymous";
-    qr.onload = () => { ctx.drawImage(qr, 645, 375, 110, 110); savePng(); };
-    qr.onerror = savePng;
-    qr.src = "https://" + "api.qrserver." + "com/v1/create-qr-code/?size=110x110&margin=4&data=" + encodeURIComponent(window.location.href);
+    drawPoly(new Array(20 / 36, 14 / 30, 18 / 28, 20 / 30, 10 / 24, 8 / 20), "#eab308", "rgba(234,179,8,0.12)", true);
+    drawPoly(new Array(dobro / 36, neuro / 30, emocEmp / 28, privyaz / 30, trevoga / 24, stress / 20), "#38bdf8", "rgba(56,189,248,0.3)", false);
+
+    ctx.textAlign = "center"; ctx.fillStyle = "#94a3b8"; ctx.font = "12px sans-serif";
+    ctx.fillText("🟦 Ваш профиль · 🟨 Эталон", cx, 415);
+
+    ctx.textAlign = "left"; ctx.fillStyle = "#64748b"; ctx.font = "17px sans-serif";
+    ctx.fillText("glek007.github.io/SP10Plus/ · © 2026 Glek007", 45, 485);
+
+    const a = document.createElement("a");
+    a.download = "sp10plus_result.png";
+    a.href = c.toDataURL("image/png");
+    a.click();
   };
   res.appendChild(imgBtn);
 
