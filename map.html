@@ -94,14 +94,18 @@
           <option value="cities">Сравнение по городам (среднее)</option>
           <option value="regions">Сравнение по регионам (среднее)</option>
           <option value="users">Отдельные участники</option>
+                    <option value="heat">Тепловая карта плотности</option>
         </select>
       </div>
       <div class="filter-group">
         <label for="filterCity">Поиск по городу / региону</label>
                <input type="text" id="filterCity" list="citySuggestions" placeholder="Выберите или введите..." oninput="renderMarkers()" style="background:var(--bg);color:var(--text);border:1px solid var(--border);padding:8px 10px;border-radius:8px;font-size:0.9rem;">
         <datalist id="citySuggestions"></datalist>
+        </div>
+              <div class="filter-group" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="resetFilters()">Сбросить фильтры</button>
       </div>
-    </div>
+      </div>
 
   <div id="demoBar" style="background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:0.9rem;color:#e2e8f0;"></div>
   <div class="stats-grid" id="statsGrid"></div>
@@ -109,6 +113,9 @@
   <div id="map"></div>
   <div id="globalTops" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:20px;"></div>
   <div id="commentsFeed" style="margin-bottom:20px;"></div>
+      <div id="cityCompareWrap" class="stat-card" style="margin-bottom:20px;"></div>
+    <div id="ageChartWrap" class="stat-card" style="margin-bottom:20px;"></div>
+    <div id="corrWrap" class="stat-card" style="margin-bottom:20px;"></div>
   <div style="text-align:center;font-size:0.85rem;color:#94a3b8;margin-bottom:10px;">
     🟢 Благоприятный уровень (для тревоги/стресса — низкий, для эмпатии/доброжелательности — высокий) · 🟡 Средний · 🔴 Зона напряжения / низкий ресурс
   </div>
