@@ -361,16 +361,40 @@ const CITY_REGIONS = {
 };
 
 document.addEventListener("focusin", function(e) {
-  if (e.target && e.target.id === "fb-city" && !document.getElementById("citiesList")) {
-    const dl = document.createElement("datalist");
-    dl.id = "citiesList";
-    Object.keys(CITY_REGIONS).forEach(function(c) {
-      const opt = document.createElement("option");
-      opt.value = c;
-      dl.appendChild(opt);
-    });
-    document.body.appendChild(dl);
-    e.target.setAttribute("list", "citiesList");
+  if (e.target && e.target.id === "fb-city" && !document.getElementById("custom-city-drop")) {
+    const inp = e.target;
+    inp.removeAttribute("list");
+    inp.setAttribute("autocomplete", "off");
+    const box = document.createElement("div");
+    box.id = "custom-city-drop";
+    box.style.cssText = "background:#1e293b;border:1px solid #475569;border-radius:8px;max-height:160px;overflow-y:auto;margin-top:4px;display:none;";
+    inp.parentNode.insertBefore(box, inp.nextSibling);
+
+    function showList(filter) {
+      box.innerHTML = "";
+      const q = filter.trim().toLowerCase();
+      const matches = Object.keys(CITY_REGIONS).filter(function(c) {
+        return !q || c.toLowerCase().indexOf(q) !== -1;
+      });
+      if (!matches.length) { box.style.display = "none"; return; }
+      matches.forEach(function(c) {
+        const item = document.createElement("div");
+        item.textContent = c + " (" + CITY_REGIONS[c] + ")";
+        item.style.cssText = "padding:10px 12px;cursor:pointer;border-bottom:1px solid #334155;color:#f8fafc;font-size:14px;";
+        item.onmousedown = item.ontouchstart = function(ev) {
+          ev.preventDefault();
+          inp.value = c;
+          box.style.display = "none";
+        };
+        box.appendChild(item);
+      });
+      box.style.display = "block";
+    }
+
+    inp.addEventListener("input", function() { showList(inp.value); });
+    inp.addEventListener("focus", function() { showList(inp.value); });
+    inp.addEventListener("blur", function() { setTimeout(function() { box.style.display = "none"; }, 200); });
+    showList(inp.value);
   }
 });
 
