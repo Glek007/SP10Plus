@@ -218,7 +218,7 @@ async function renderMarkers() {
     const base = await resolveCoords(r);
     const jLat = ((i * 37) % 10 - 5) * 0.015;
     const jLng = ((i * 53) % 10 - 5) * 0.015;
-    const color = getColor(r[sc] !== undefined ? r[sc] : r["Тревожность"], maxMap[sc] || 25);
+    const color = getColor(r[sc] !== undefined ? r[sc] : r["Тревожность"], maxMap[sc] || 25, sc);
 
     L.circleMarker([base.lat + jLat, base.lng + jLng], {
       radius: 9, fillColor: color, color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.85
