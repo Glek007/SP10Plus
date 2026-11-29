@@ -365,7 +365,7 @@ function sendFeedback() {
   const btn = document.getElementById("send-btn");
   const rating = document.getElementById("fb-rating").value;
   const comment = document.getElementById("fb-comment").value;
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const tz = selectedTz || Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   btn.disabled = true;
   btn.textContent = "Отправка...";
