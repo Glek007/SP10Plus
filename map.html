@@ -80,6 +80,14 @@
         <option value="Привязанность">Привязанность</option>
       </select>
     </div>
+        <div class="filter-group">
+      <label for="filterStatus">Статус программы</label>
+      <select id="filterStatus" onchange="applyFilters()">
+        <option value="all">Все группы</option>
+        <option value="ЦЕЛЕВАЯ">Целевая группа</option>
+        <option value="НЕ ЦЕЛЕВАЯ">Не целевая</option>
+      </select>
+    </div>
   </div>
 
   <div class="stats-grid" id="statsGrid"></div>
@@ -200,6 +208,8 @@ async function renderMarkers() {
   markersLayer.clearLayers();
   const s = document.querySelectorAll("select");
   const gF = s[0] ? s[0].value : "";
+  const stEl = document.getElementById("filterStatus");
+  const stF = stEl ? stEl.value : "all";
   const aF = s[1] ? s[1].value : "";
   const sc = s[2] ? s[2].options[s[2].selectedIndex].text : "Тревожность";
   const maxMap = { "Тревожность": 24, "Стресс": 20, "Нейротизм": 30, "Доброжелательность": 36, "Эмпатия": 28, "Привязанность": 30 };
@@ -216,6 +226,7 @@ async function renderMarkers() {
     if (aF === "18-25" && (age < 18 || age > 25)) continue;
     if (aF === "26-40" && (age < 26 || age > 40)) continue;
     if (aF === "41+" && age <= 40) continue;
+    if (stF !== "all" && String(r["Статус"] || "") !== stF) continue;
 
     scales.forEach(k => sums[k] += Number(r[k] || 0));
     const base = await resolveCoords(r);
