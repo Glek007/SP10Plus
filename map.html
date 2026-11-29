@@ -98,7 +98,8 @@
       </div>
       <div class="filter-group">
         <label for="filterCity">Поиск по городу / региону</label>
-        <input type="text" id="filterCity" placeholder="Введите название..." oninput="renderMarkers()" style="background:var(--bg);color:var(--text);border:1px solid var(--border);padding:8px 10px;border-radius:8px;font-size:0.9rem;">
+               <input type="text" id="filterCity" list="citySuggestions" placeholder="Выберите или введите..." oninput="renderMarkers()" style="background:var(--bg);color:var(--text);border:1px solid var(--border);padding:8px 10px;border-radius:8px;font-size:0.9rem;">
+        <datalist id="citySuggestions"></datalist>
       </div>
     </div>
 
@@ -385,6 +386,17 @@ function startMap() {
     .then(function(r) { return r.json(); })
     .then(function(data) {
       allRows = Array.isArray(data) ? data : [];
+            const opts = new Set();
+      allRows.forEach(r => {
+        const raw = String(Reflect.get(r, "Город") || "").trim();
+        if (raw) {
+          opts.add(raw.split("(").at(0).trim());
+          const m = raw.match(/\(([^)]+)\)/);
+          if (m) opts.add(m.at(1).trim());
+        }
+      });
+      const dl = document.getElementById("citySuggestions");
+      if (dl) dl.innerHTML = Array.from(opts).sort().map(v => `<option value="${v}">`).join("");
       renderMarkers();
     })
     .catch(function() {
