@@ -370,6 +370,11 @@ function sendFeedback() {
   btn.disabled = true;
   btn.textContent = "Отправка...";
 
+  const rawAns = {};
+  document.querySelectorAll('#test-screen input[type="radio"]:checked').forEach(el => {
+    rawAns[el.name] = Number(el.value);
+  });
+
   const GS_URL = "https://" + "script.google." + "com/macros/s/" + "AKfycbwR3QQHD9SSKZhtseOSkVlq83mOXJ1ZrP1dDBvC6RxlXwoKXIySEkvYbT7cHIvrYGX7/exec";
   fetch(GS_URL, {
     method: "POST",
@@ -387,7 +392,9 @@ function sendFeedback() {
       privyaz: finalData.privyaz,
       trevoga: finalData.trevoga,
       stress: finalData.stress,
-      rating: rating
+      rating: rating,
+      comment: comment,
+      answers: rawAns
     })
   });
 
