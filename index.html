@@ -323,7 +323,7 @@ res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnH
 
   }
 const CITY_API = "https://" + "geocoding-api.open-meteo." + "com/v1/search";
-let selectedCity = "", cityTimer;
+let selectedCity = "", selectedTz = "", cityTimer;
 
 document.addEventListener("input", function(e) {
   if (!e.target || e.target.id !== "fb-city") return;
@@ -351,7 +351,7 @@ function loadCities(q, inp, box) {
         const row = document.createElement("div");
         row.textContent = label;
         row.style.cssText = "padding:10px;border-bottom:1px solid #334155;color:#fff;cursor:pointer;";
-        row.onpointerdown = e => { e.preventDefault(); inp.value = label; selectedCity = label; box.style.display = "none"; };
+        row.onpointerdown = e => { e.preventDefault(); inp.value = label; selectedCity = label; selectedTz = c.timezone || ""; box.style.display = "none"; };
         box.appendChild(row);
       });
       box.style.display = box.children.length ? "block" : "none";
