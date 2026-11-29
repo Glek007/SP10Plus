@@ -203,6 +203,8 @@ async function renderMarkers() {
   const aF = s[1] ? s[1].value : "";
   const sc = s[2] ? s[2].options[s[2].selectedIndex].text : "Тревожность";
   const maxMap = { "Тревожность": 24, "Стресс": 20, "Нейротизм": 30, "Доброжелательность": 36, "Эмпатия": 28, "Привязанность": 30 };
+  const scales = ["Тревожность", "Стресс", "Нейротизм", "Эмпатия", "Доброжелательность", "Привязанность"];
+  const sums = { "Тревожность": 0, "Стресс": 0, "Нейротизм": 0, "Эмпатия": 0, "Доброжелательность": 0, "Привязанность": 0 };
   let shown = 0;
 
   for (let i = 0; i < allRows.length; i++) {
@@ -215,19 +217,35 @@ async function renderMarkers() {
     if (aF === "26-40" && (age < 26 || age > 40)) continue;
     if (aF === "41+" && age <= 40) continue;
 
+    scales.forEach(k => sums[k] += Number(r[k] || 0));
     const base = await resolveCoords(r);
     const jLat = ((i * 37) % 10 - 5) * 0.015;
     const jLng = ((i * 53) % 10 - 5) * 0.015;
     const color = getColor(r[sc] !== undefined ? r[sc] : r["Тревожность"], maxMap[sc] || 25, sc);
+    const rowsHtml = scales.map(k => "<tr><td>" + k + "</td><td style='text-align:right;font-weight:bold'>" + (r[k] || 0) + " / " + maxMap[k] + "</td></tr>").join("");
 
     L.circleMarker([base.lat + jLat, base.lng + jLng], {
       radius: 9, fillColor: color, color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.85
-    }).bindPopup("<b>" + (r["Город"] || "Не указан") + "</b> (" + g + ", " + age + ")<br>Статус: <b>" + (r["Статус"] || "-") + "</b><br>Тревожность: " + (r["Тревожность"] || 0) + " | Стресс: " + (r["Стресс"] || 0))
+    }).bindPopup("<b>" + (r["Город"] || "Не указан") + "</b> (" + g + ", " + age + ")<br>Статус: <b>" + (r["Статус"] || "-") + "</b><table class='popup-table' style='width:100%;margin-top:6px;font-size:12px'>" + rowsHtml + "</table>")
     .addTo(markersLayer);
     shown++;
   }
+
+  let grid = document.getElementById("statsGrid");
+  if (!grid) {
+    grid = document.createElement("div");
+    grid.id = "statsGrid";
+    grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px;";
+    const m = document.getElementById("map");
+    m.parentNode.insertBefore(grid, m);
+  }
+  grid.innerHTML = shown ? scales.map(k => {
+    const avg = (sums[k] / shown).toFixed(1);
+    return "<div class='stat-card' style='background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;text-align:center'><div style='font-size:12px;color:#94a3b8'>" + k + "</div><div style='font-size:18px;font-weight:bold;color:#f8fafc;margin-top:4px'>" + avg + " <span style='font-size:12px;color:#64748b'>/ " + maxMap[k] + "</span></div></div>";
+  }).join("") : "";
+
   setStatus("На карте показаны точки: " + shown + " из " + allRows.length + " анкет");
-                     }
+
 window.downloadCSV = function() {
   if (!allRows.length) {
     alert("Нет данных для выгрузки");
