@@ -357,7 +357,8 @@ res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnH
       return `<div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px;"><span><b>${k}:</b> ${val} / ${max}</span>${avgHtml}</div><div style="position:relative;height:8px;background:#333;border-radius:4px;"><div style="width:${pct}%;height:100%;background:${col};border-radius:4px;"></div>${markHtml}</div></div>`;
     }).join("");
 
-    noteEl.innerHTML = `<div style="text-align:center;margin-bottom:14px;"><canvas id="radarChart" width="340" height="290" style="max-width:100%;"></canvas><div style="font-size:12px;color:#94a3b8;">🟦 Ваш профиль · ⬜ Среднее по базе</div></div>` + barsHtml;
+    noteEl.innerHTML = `<div style="text-align:center;margin-bottom:14px;"><canvas id="radarChart" width="340" height="290" style="max-width:100%;"></canvas><div style="font-size:12px;color:#94a3b8;">🟦 Ваш профиль · 🟨 Эталон · 🟩 Целевая группа · ⬜ Среднее по базе
+</div></div>` + barsHtml;
 
     const cv = document.getElementById("radarChart");
     if (!cv) return;
