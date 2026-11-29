@@ -138,6 +138,7 @@
       localStorage.setItem("sp10_gender", userGender);
   localStorage.setItem("sp10_age", userAge);
   localStorage.setItem("sp10_started", "1");
+      localStorage.setItem("sp10_start_ts", Date.now());
     
     renderTest();
   }
@@ -195,12 +196,14 @@ function renderTest() {
   
 }
 
-    let finalData = {};
+let finalData = {};
+let testDurationSec = 0;
 
-  function finishTest() {
-    
+function finishTest() {
+  const st = Number(localStorage.getItem("sp10_start_ts") || Date.now());
+  testDurationSec = Math.max(1, Math.round((Date.now() - st) / 1000));
     const err = document.getElementById("test-err");
-    const sums = new Map();
+  const sums = new Map();
     for (let k = 1; k <= 10; k++) sums.set(k, 0);
 
     for (let i = 0; i < questions.length; i++) {
@@ -306,7 +309,7 @@ finalData = { target: inTarget ? "ЦЕЛЕВАЯ" : "НЕ ЦЕЛЕВАЯ", inTar
     </div>`;
 
     const formHtml = `<hr style="border-color:#333; margin:20px 0;">
-      <h3>Обратная связь по тесту (анонимно)</h3>
+<h3>Обратная связь (данные попадают в открытую научную базу)</h3>
       <label>Насколько точным оказался результат?</label>
       <select id="fb-rating">
         <option value="5">5 — Совсем точно</option>
@@ -347,6 +350,37 @@ res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnH
     if (finalData.inTarget) sentHtml += `<a class="tg-btn" href="${VK_CHAT_URL}" target="_blank">Перейти в закрытый чат ВКонтакте протокола</a>`;
     document.getElementById("fb-done").innerHTML = sentHtml;
   }
+  const imgBtn = document.createElement("button");
+  imgBtn.type = "button";
+  imgBtn.style.cssText = "background:#334155;color:#f8fafc;border:1px solid #475569;margin-top:10px;";
+  imgBtn.textContent = "📸 Скачать карточку с результатом";
+  imgBtn.onclick = function() {
+    const c = document.createElement("canvas");
+    c.width = 800; c.height = 520;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, 800, 520);
+    ctx.fillStyle = "#38bdf8"; ctx.font = "bold 30px sans-serif";
+    ctx.fillText("Мой профиль — Тест СП-10+", 45, 65);
+    ctx.fillStyle = "#94a3b8"; ctx.font = "20px sans-serif";
+    ctx.fillText("Статус: " + finalData.target + " · Время: " + testDurationSec + " сек.", 45, 105);
+    const list = new Array(
+      "Доброжелательность: " + dobro + " / 36",
+      "Нейротизм: " + neuro + " / 30",
+      "Эмпатия: " + emocEmp + " / 28",
+      "Привязанность: " + privyaz + " / 30",
+      "Тревожность: " + trevoga + " / 24",
+      "Стресс: " + stress + " / 20"
+    );
+    ctx.fillStyle = "#f8fafc"; ctx.font = "24px sans-serif";
+    list.forEach((line, idx) => ctx.fillText(line, 45, 165 + idx * 46));
+    ctx.fillStyle = "#64748b"; ctx.font = "18px sans-serif";
+    ctx.fillText("glek007.github.io/SP10Plus/", 45, 480);
+    const a = document.createElement("a");
+    a.download = "sp10plus_result.png";
+    a.href = c.toDataURL("image/png");
+    a.click();
+  };
+  res.appendChild(imgBtn);
 
   }
 const CITY_API = "https://" + "geocoding-api.open-meteo." + "com/v1/search";
@@ -421,7 +455,9 @@ function sendFeedback() {
       stress: finalData.stress,
       rating: rating,
       comment: comment,
-      answers: rawAns
+      answers: rawAns,
+      timeSec: testDurationSec
+
     })
   });
 
@@ -559,6 +595,7 @@ function resetTest() {
   localStorage.removeItem("sp10_answers");
   localStorage.removeItem("sp10_finished");
   localStorage.removeItem("sp10_sent");
+  localStorage.removeItem("sp10_start_ts");
   location.reload();
 }
 
