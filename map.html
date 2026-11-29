@@ -245,7 +245,7 @@ async function renderMarkers() {
   }).join("") : "";
 
   setStatus("На карте показаны точки: " + shown + " из " + allRows.length + " анкет");
-
+}
 window.downloadCSV = function() {
   if (!allRows.length) {
     alert("Нет данных для выгрузки");
