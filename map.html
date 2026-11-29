@@ -107,6 +107,7 @@
   <div class="stats-grid" id="statsGrid"></div>
   <div id="map"></div>
   <div id="globalTops" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:20px;"></div>
+  <div id="commentsFeed" style="margin-bottom:20px;"></div>
   <div style="text-align:center;font-size:0.85rem;color:#94a3b8;margin-bottom:10px;">
     🟢 Благоприятный уровень (для тревоги/стресса — низкий, для эмпатии/доброжелательности — высокий) · 🟡 Средний · 🔴 Зона напряжения / низкий ресурс
   </div>
@@ -306,6 +307,17 @@ async function renderMarkers() {
     renderCard("🎂 Возрастные группы", ageTop, 0),
     timeCard
   ].join("") : "";
+
+  const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const withComm = filtered.filter(r => String(Reflect.get(r, "Комментарий") || "").trim()).slice().reverse().slice(0, 12);
+  document.getElementById("commentsFeed").innerHTML = withComm.length
+    ? `<div class="stat-card"><div class="stat-title" style="font-weight:700;color:#f8fafc;margin-bottom:10px;">💬 Отзывы участников (${withComm.length})</div>` +
+      withComm.map(r => {
+        const city = esc(String(Reflect.get(r, "Город") || "Город не указан").split("(").at(0).trim());
+        const meta = `${city} · ${esc(Reflect.get(r, "Пол") || "")}, ${esc(Reflect.get(r, "Возраст") || "")} · Точность: ${esc(Reflect.get(r, "Точность") || "-")}/5`;
+        return `<div style="padding:8px 0;border-bottom:1px solid #334155;"><div style="font-size:0.8rem;color:#94a3b8;margin-bottom:2px;">${meta}</div><div style="font-size:0.9rem;color:#f8fafc;">${esc(Reflect.get(r, "Комментарий"))}</div></div>`;
+      }).join("") + `</div>`
+    : "";
   document.getElementById("statsGrid").innerHTML = n ? scales.map(k => {
     const avg = (sums[k] / n).toFixed(1);
     return `<div class="stat-card"><div class="stat-title">${k}</div><div class="stat-values"><span class="stat-score">${avg}</span><span class="stat-pct">/ ${maxMap[k]}</span></div></div>`;
