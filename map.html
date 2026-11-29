@@ -447,6 +447,8 @@ function startMap() {
   fetch(SCRIPT_URL)
     .then(function(r) { return r.json(); })
     .then(function(data) {
+      allRows = Array.isArray(data) ? data : [];
+      const opts = new Set();
       allRows.forEach(r => {
         const raw = String(Reflect.get(r, "Город") || "").trim();
         if (raw) {
