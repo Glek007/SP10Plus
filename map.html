@@ -499,8 +499,30 @@ renderMarkers = async function() {
   const mode = document.getElementById("filterMode").value;
   if (mode === "heat") {
     markersLayer.clearLayers();
+    const gF = document.getElementById("filterGender").value;
+    const aF = document.getElementById("filterAge").value;
+    const stF = document.getElementById("filterStatus").value;
+    const cQ = (document.getElementById("filterCity")?.value || "").trim().toLowerCase();
+    const filteredRows = allRows.filter(r => {
+      const g = String(r["Пол"] || ""), age = Number(r["Возраст"] || 0);
+      if (gF !== "all" && g !== gF) return false;
+      if (aF === "under18" && age >= 18) return false;
+      if (aF === "18-25" && (age < 18 || age > 25)) return false;
+      if (aF === "26-40" && (age < 26 || age > 40)) return false;
+      if (aF === "41+" && age <= 40) return false;
+      if (stF !== "all" && String(r["Статус"] || "") !== stF) return false;
+      if (cQ) {
+        const rawCity = String(Reflect.get(r, "Город") || "").trim().toLowerCase();
+        const cityOnly = rawCity.split("(").at(0).trim();
+        const m = rawCity.match(/\(([^)]+)\)/);
+        const regOnly = m ? m.at(1).trim() : "";
+        if (!(rawCity === cQ || cityOnly === cQ || regOnly === cQ || (cQ.length >= 3 && (cityOnly.startsWith(cQ) || regOnly.startsWith(cQ))))) return false;
+      }
+      return true;
+    });
     const counts = {};
-    for (const r of allRows) {
+    for (const r of filteredRows) {
+
       const pt = await resolveCoords(r);
       if (!pt) continue;
       const k = pt.lat.toFixed(2) + "," + pt.lng.toFixed(2);
