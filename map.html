@@ -86,7 +86,7 @@
         <option value="Нейротизм">Нейротизм</option>
         <option value="Эмпатия">Эмпатия</option>
         <option value="Доброжелательность">Доброжелательность</option>
-        <option value="Привязанность">Привязанность</option>
+        <option value="Привязанность">Социазависимость</option>
       </select>
     </div>
         <div class="filter-group">
@@ -245,9 +245,9 @@ async function renderMarkers() {
   const stF = document.getElementById("filterStatus").value;
   const cQ = (document.getElementById("filterCity")?.value || "").trim().toLowerCase();
   const mode = document.getElementById("filterMode").value;
-  const maxMap = { "Тревожность": 24, "Стресс": 20, "Нейротизм": 30, "Доброжелательность": 36, "Эмпатия": 28, "Привязанность": 30 };
-  const scales = ["Тревожность", "Стресс", "Нейротизм", "Эмпатия", "Доброжелательность", "Привязанность"];
-  const sums = { "Тревожность": 0, "Стресс": 0, "Нейротизм": 0, "Эмпатия": 0, "Доброжелательность": 0, "Привязанность": 0 };
+  const maxMap = { "Тревожность": 24, "Стресс": 20, "Нейротизм": 30, "Доброжелательность": 36, "Эмпатия": 28, "Социазависимость": 30 };
+  const scales = ["Тревожность", "Стресс", "Нейротизм", "Эмпатия", "Доброжелательность", "Социазависимость"];
+  const sums = { "Тревожность": 0, "Стресс": 0, "Нейротизм": 0, "Эмпатия": 0, "Доброжелательность": 0, "Социазависимость": 0 };
 
   const filtered = allRows.filter(r => {
     const g = String(r["Пол"] || ""), age = Number(r["Возраст"] || 0);
@@ -353,7 +353,7 @@ async function renderMarkers() {
     const cv = document.getElementById("mapRadar");
     if (cv && n) {
       const ctx = cv.getContext("2d"), cx = 170, cy = 140, R = 90;
-      const rScales = new Array("Доброжелательность", "Нейротизм", "Эмпатия", "Привязанность", "Тревожность", "Стресс");
+      const rScales = new Array("Доброжелательность", "Нейротизм", "Эмпатия", "Социазависимость", "Тревожность", "Стресс");
       ctx.strokeStyle = "#444"; ctx.lineWidth = 1;
       for (let st = 1; st <= 4; st++) {
         ctx.beginPath();
@@ -563,7 +563,7 @@ renderMarkers = async function() {
   renderAdvancedAnalytics();
 };
 function renderAdvancedAnalytics() {
-  const scales = ["Тревожность", "Стресс", "Нейротизм", "Эмпатия", "Доброжелательность", "Привязанность"];
+  const scales = ["Тревожность", "Стресс", "Нейротизм", "Эмпатия", "Доброжелательность", "Социазависимость"];
   const maxS = new Array(24, 20, 30, 28, 36, 30);
 
   const cities = [...new Set(allRows.map(r => String(r["Город"] || "").split("(")[0].trim()).filter(Boolean))].sort();
