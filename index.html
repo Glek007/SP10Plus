@@ -239,7 +239,6 @@ function finishTest() {
   res.textContent = "";
   const add = (tag, text, cls) => { const el = document.createElement(tag); if (text) el.textContent = text; if (cls) el.className = cls; res.appendChild(el); return el; };
   add("h2", "РЕЗУЛЬТАТ");
-  add("p", inTarget ? "ВЫ ВХОДИТЕ В ЦЕЛЕВУЮ ГРУППУ" : "ВЫ НЕ ВХОДИТЕ В ЦЕЛЕВУЮ ГРУППУ", inTarget ? "ok" : "err");
   add("h3", "Обратная связь");
   add("label", "Насколько точным оказался результат?");
   const sel = add("select"); sel.id = "fb-rating";
