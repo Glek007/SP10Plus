@@ -482,33 +482,7 @@ res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnH
     drawPoly(new Array(20 / 36, 14 / 30, 18 / 28, 20 / 30, 10 / 24, 8 / 20), "#eab308", "rgba(234,179,8,0.12)", true);
     drawPoly(new Array(dobro / 36, neuro / 30, emocEmp / 28, privyaz / 30, trevoga / 24, stress / 20), "#38bdf8", "rgba(56,189,248,0.3)", false);
 
-    ctx.textAlign = "center"; ctx.fillStyle = "#94a3b8"; ctx.font = "12px sans-serif";
-    ctx.fillText("🟦 Ваш профиль · 🟨 Эталон", cx, 368);
-
-    ctx.textAlign = "left"; ctx.fillStyle = "#64748b"; ctx.font = "17px sans-serif";
-    ctx.fillText("glek007.github.io/SP10Plus/ · © 2026 Glek007", 45, 485);
-
-    const savePng = () => {
-      const a = document.createElement("a");
-      a.download = "sp10plus_result.png";
-      a.href = c.toDataURL("image/png");
-      a.click();
-    };
-    const qr = new Image();
-    qr.crossOrigin = "anonymous";
-    qr.onload = () => {
-      ctx.fillStyle = "#ffffff"; ctx.fillRect(708, 396, 92, 92);
-      ctx.drawImage(qr, 712, 400, 84, 84);
-      ctx.textAlign = "center"; ctx.fillStyle = "#94a3b8"; ctx.font = "11px sans-serif";
-      ctx.fillText("Пройти тест", 754, 502);
-      savePng();
-    };
-    qr.onerror = savePng;
-    qr.src = "https://" + "api.qrserver." + "com/v1/create-qr-code/?size=120x120&data=" + encodeURIComponent(getCompareUrl());
-  };
-  res.appendChild(imgBtn);
-
-  }
+    ctx.textAlign =
 const CITY_API = "https://" + "geocoding-api.open-meteo." + "com/v1/search";
 let selectedCity = "", selectedTz = "", cityTimer;
 
