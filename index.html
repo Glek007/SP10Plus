@@ -79,22 +79,6 @@
   const VK_CHAT_URL = "https://vk.me/join/lvtvkBddnYmCGh0tOwxxre_B3hK5CcwB1BA=";
   const ACCESS_KEY = "55d80f50-88d8-4350-a74f-662de740f2f1";
   let userGender = "", userAge = 0;
-  const friendScores = (() => {
-  const p = new URLSearchParams(window.location.search).get("f");
-  if (!p) return null;
-  const nums = p.split(",").map(Number);
-  return nums.length === 6 && nums.every(n => !isNaN(n)) ? nums : null;
-})();
-  if (friendScores) {
-  const fbEl = document.getElementById("friendBanner");
-  if (fbEl) fbEl.classList.remove("hidden");
-}
-function getCompareUrl() {
-  const base = window.location.origin + window.location.pathname;
-  if (!finalData || !finalData.scores) return base;
-  const vals = new Array(finalData.dobro, finalData.neuro, finalData.emocEmp, finalData.privyaz, finalData.trevoga, finalData.stress);
-  return base + "?f=" + vals.join(",");
-}
 
   const questions = new Array(
     {t:"Я склонен доверять людям, пока они не докажут обратное.",s:1,r:0},
@@ -103,7 +87,6 @@ function getCompareUrl() {
     {t:"Я считаю, что большинство людей в основе своей хорошие.",s:1,r:0},
     {t:"Я легко прощаю обиды.",s:1,r:0},
     {t:"Мне трудно говорить «нет».",s:1,r:1},
-    {t:"Я предпочитаю активный отдых с людьми, а не одиночество.",s:2,r:0},
     {t:"Я часто чувствую тревогу без причины.",s:3,r:0},
     {t:"Моё настроение часто меняется.",s:3,r:0},
     {t:"Я легко расстраиваюсь из-за мелочей.",s:3,r:0},
@@ -172,7 +155,7 @@ function renderTest() {
     </div>`;
 
   questions.forEach((q, i) => {
-    if (i === 24) {
+    if (i === 23) {
       html += `
         <div class="note" style="margin-top: 24px; border-left: 4px solid #2ea44f;">
           <b>Часть 2. Как часто вы испытываете эти состояния (в том числе за последний месяц):</b><br>
