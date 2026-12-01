@@ -403,7 +403,7 @@ function sendFeedback() {
   document.querySelectorAll('#test-screen input[type="radio"]:checked').forEach(el => {
     rawAns[el.name] = Number(el.value);
         });
-    const url = "https://" + "://google.com";
+    const url = "https://script.google.com/macros/s/AKfycbwR3QQHD9SSKZhtseOSkVlq83mOXJ1ZrP1dDBvC6RxlXwoKXIySEkvYbT7cHIvrYGX7/exec";
     fetch(url, {
       method: "POST",
       body: JSON.stringify({
