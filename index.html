@@ -230,98 +230,6 @@ function finishTest() {
     res.classList.remove("hidden");
     window.scrollTo(0, 0);
     localStorage.setItem("sp10_finished", "1");
-    
-    const names = new Array(
-      "", "Доброжелательность", "Экстраверсия", "Нейротизм",
-      "Когнитивная эмпатия", "Эмоциональная эмпатия", "Социазависимость",
-      "Социальная тревожность", "Открытость опыту", "Импульсивность", "Текущий стресс"
-    );
-
-    let scoresHtml = "<h2>РЕЗУЛЬТАТЫ</h2><div class='note'>";
-    let scoresText = "";
-    for (let s = 1; s <= 10; s++) {
-            if (s === 2 || s === 4 || s === 8 || s === 9) continue;
-      scoresHtml += `<div><b>${names.at(s)}:</b> ${sums.get(s)} баллов</div>`;
-      scoresText += `${names.at(s)}: ${sums.get(s)}; `;
-    }
-    scoresHtml += "</div>";
-
-    const dobro = sums.get(1);
-    const neuro = sums.get(3);
-    const emocEmp = sums.get(5);
-    const privyaz = sums.get(6);
-    const trevoga = sums.get(7);
-    const stress = sums.get(10);
-
-    const okT = trevoga <= 10;
-    const okN = neuro <= 14;
-    const okP = privyaz >= 20;
-    const okS = stress <= 8;
-    const okBase = (dobro >= 20) || (emocEmp >= 18);
-    const inTarget = okT && okN && okP && okS && okBase;
-
-    let verdictHtml = "<h2>ВЕРДИКТ ПРОГРАММЫ</h2>";
-  if (!inTarget) {
-    verdictHtml += `
-      <div class="note" style="border-left: 4px solid #f59e0b;">
-        <p style="font-size: 16px; font-weight: bold; color: #fbbf24; margin-top: 0;">
-          Вы не входите в целевую группу этой программы
-        </p>
-        <p><b>Важно: это не хорошо и не плохо.</b> Такой результат не говорит о том, что с вами что-то не так — просто у каждого человека свой темперамент и текущее состояние. Протокол действий из этой программы рассчитан на очень узкий профиль, и в вашем случае он сейчас просто не даст нужного эффекта.</p>
-        <p>Что именно вышло за рамки критериев программы:</p>
-        <ul>`;
-    if (!okT) verdictHtml += `<li>Повышенный уровень социальной тревожности (${trevoga}).</li>`;
-    if (!okN) verdictHtml += `<li>Высокая эмоциональная чувствительность / нейротизм (${neuro}).</li>`;
-    if (!okP) verdictHtml += `<li>Осторожность в налаживании контакта с людьми (шкала социазависимости: ${privyaz}).</li>`;
-    if (!okS) verdictHtml += `<li>Высокий уровень текущего стресса (${stress}) — сейчас организму важнее базовый отдых.</li>`;
-    if (!okBase) verdictHtml += `<li>Более сдержанный, рациональный подход к людям (базовая эмпатия и доброжелательность ниже порога программы).</li>`;
-    verdictHtml += `
-        </ul>
-        <p style="margin-bottom: 0;">Если какие-то из этих пунктов вызывают у вас дискомфорт в жизни, с ними можно бережно поработать в своём темпе или обсудить со специалистом.</p>
-      </div>`;
-  } else {
-    
-      verdictHtml += `<p class="ok">✅ ВЫ ВХОДИТЕ В ЦЕЛЕВУЮ ГРУППУ!</p>
-        <p>У вас есть природная основа для эффекта.</p>
-        <div class="note"><h3>ПРОТОКОЛ УЛУЧШЕНИЯ РАБОТЫ МОЗГА (30 дней)</h3>
-        <ol>
-          <li>Объятия с близкими — 8 раз в день по 20 секунд.</li>
-          <li>Смех — ежедневно (комедии, игры, шутки).</li>
-          <li>Пение (хор, караоке, в душе) — 3–4 раза в неделю.</li>
-          <li>Питомцы — гладить 10–15 минут в день.</li>
-          <li>Природа — 30 минут в день (лес, вода, парк).</li>
-          <li>Волонтёрство — 1–2 часа в неделю.</li>
-          <li>Медитация любящей доброты — 10 минут в день.</li>
-          <li>Сон — 7–9 часов, ложиться до 23:00.</li>
-        </ol>
-        <b>Это ваш новый образ жизни! 30 дней минимум.</b></div>`;
-    }
-
-finalData = { target: inTarget ? "ЦЕЛЕВАЯ" : "НЕ ЦЕЛЕВАЯ", inTarget, scores: scoresText, dobro, neuro, emocEmp, privyaz, trevoga, stress };
-  const shareBlockHtml = `
-    <div style="margin-top: 16px;">
-      <button type="button" id="share-btn" style="background:#2ea44f;" onclick="shareResult()">📤 Поделиться результатом</button>
-      <div style="display: flex; gap: 6px; margin-top: 8px;">
-        <button type="button" style="background:#0077ff; margin-top:0; padding:12px 6px; font-size:14px;" onclick="shareSocial('vk')">ВКонтакте</button>
-        <button type="button" style="background:#24A1DE; margin-top:0; padding:12px 6px; font-size:14px;" onclick="shareSocial('tg')">Telegram</button>
-        <button type="button" id="copy-btn" style="background:#6b7280; margin-top:0; padding:12px 6px; font-size:14px;" onclick="copyResultBtn()">📋 Копировать</button>
-      </div>
-    </div>`;
-
-    const formHtml = `<hr style="border-color:#333; margin:20px 0;">
-<h3>Обратная связь (данные попадают в открытую научную базу)</h3>
-      <label>Насколько точным оказался результат?</label>
-      <select id="fb-rating">
-        <option value="5">5 — Совсем точно</option>
-        <option value="4">4 — Скорее точно</option>
-        <option value="3">3 — Средне</option>
-        <option value="2">2 — Скорее не точно</option>
-        <option value="1">1 — Совсем не точно</option>
-      </select>
-      <label>Ваш город:</label>
-      <input type="text" id="fb-city" placeholder="Например: Москва">
-      <label>Комментарий (впечатления, что совпало, а что нет):</label>
-      <textarea id="fb-comment" rows="3" placeholder="Напишите пару слов..."></textarea>
   const dobro = sums.get(1), neuro = sums.get(3), emocEmp = sums.get(5);
   const privyaz = sums.get(6), trevoga = sums.get(7), stress = sums.get(10);
   const inTarget = (trevoga <= 10) && (neuro <= 14) && (privyaz >= 20) && (stress <= 8) && ((dobro >= 20) || (emocEmp >= 18));
@@ -421,7 +329,7 @@ function sendFeedback() {
     if (finished) return;
     finished = true;
     btn.classList.add("hidden");
-    let doneHtml = `<p class="ok">Спасибо! Ваш отзыв и статистика отправлены.</p>`;    doneHtml += '<a href="map.html" style="display:block;text-align:center;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;text-decoration:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:10px;">🌍 Посмотреть свой город на карте</a>';
+    let doneHtml = `<p class="ok">Спасибо! Ваш отзыв и статистика отправлены.</p>`;
     if (finalData.inTarget) {
       doneHtml += `<a class="tg-btn" href="${VK_CHAT_URL}" target="_blank">Перейти в закрытый чат ВКонтакте протокола</a>`;
     }
@@ -461,79 +369,6 @@ function sendFeedback() {
     clearTimeout(timer);
     showSuccess();
   });
-}
-  function getShareText() {
-  const statusLine = finalData.inTarget ? "✅ Я вхожу в целевую группу!" : "❌ Я не вошёл в целевую группу.";
-  const formattedScores = finalData.scores.trim().replace(/; /g, "\n• ").replace(/;$/, "");
-  return `Мой результат в тесте СП-10+:\n${statusLine}\n\n• ${formattedScores}\n\nА что выйдет у тебя?`;
-}
-
-async function shareResult() {
-  const shareText = getShareText();
-  const shareUrl = getCompareUrl();
-  
-  if (navigator.share) {
-    try {
-      await navigator.share({
-        title: "Мой результат в тесте СП-10+",
-        text: shareText,
-        url: shareUrl
-      });
-      return;
-    } catch (err) {
-      return;
-    }
-  }
-
-  navigator.clipboard.writeText(`${shareText}\nПройти тест: ${shareUrl}`).then(() => {
-    const btn = document.getElementById("share-btn");
-    btn.textContent = "✅ Скопировано! Вставьте в чат друзьям";
-    btn.style.background = "#16a34a";
-  });
-}
-  function copyResultBtn() {
-  const fullText = getShareText() + "\nПройти тест: " + getCompareUrl();
-  const btn = document.getElementById("copy-btn");
-
-  const onSuccess = () => {
-    btn.textContent = "✅ Скопировано!";
-    btn.style.background = "#16a34a";
-  };
-
-  const fallbackCopy = () => {
-    const area = document.createElement("textarea");
-    area.value = fullText;
-    area.style.position = "fixed";
-    area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.focus();
-    area.select();
-    try {
-      document.execCommand("copy");
-      onSuccess();
-    } catch (e) {
-      btn.textContent = "❌ Не удалось скопировать";
-    }
-    document.body.removeChild(area);
-  };
-
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(fullText).then(onSuccess).catch(fallbackCopy);
-  } else {
-    fallbackCopy();
-  }
- }
-
-function shareSocial(net) {
-  const url = encodeURIComponent(getCompareUrl());
-  const text = encodeURIComponent(getShareText());
-  const title = encodeURIComponent("Мой результат в тесте СП-10+");
-  const vkBase = "https://" + "vk." + "com/share.php?url=";
-  const tgBase = "https://" + "t.me/share/url?url=";
-  const link = net === "vk"
-    ? vkBase + url + "&title=" + title + "&comment=" + text
-    : tgBase + url + "&text=" + text;
-  window.open(link, "_blank");
 }
 function saveProgress() {
   const ans = {};
@@ -592,65 +427,6 @@ function resetTest() {
     }
   }, 50);
 }, true);
-
-const origFinish = finishTest;
-finishTest = function() {
-  origFinish();
-  const res = document.getElementById("result-screen");
-  if (!res || !finalData) return;
-
-  if (friendScores && !document.getElementById("simBadge")) {
-    const maxS = new Array(36, 30, 28, 30, 24, 20);
-    const cur = new Array(finalData.dobro, finalData.neuro, finalData.emocEmp, finalData.privyaz, finalData.trevoga, finalData.stress);
-    const diff = cur.reduce((s, v, i) => s + Math.abs(v - friendScores.at(i)) / maxS.at(i), 0) / 6;
-    const pct = Math.max(0, Math.round((1 - diff) * 100));
-    const badge = document.createElement("div");
-    badge.id = "simBadge";
-    badge.style.cssText = "background:rgba(232,121,249,0.15);border:1px solid #e879f9;color:#f5d0fe;padding:12px;border-radius:10px;margin:12px 0;text-align:center;font-size:16px;";
-    badge.innerHTML = `🤝 <b>Схожесть профилей с другом: ${pct}%</b>`;
-    res.insertBefore(badge, res.firstChild);
-  }
-
-  const dlBtn = Array.from(res.querySelectorAll("button")).find(b => b.textContent.includes("Скачать карточку"));
-  if (dlBtn && !document.getElementById("cardThemeSel")) {
-    const sel = document.createElement("select");
-    sel.id = "cardThemeSel";
-    sel.style.cssText = "background:#1e293b;color:#f8fafc;border:1px solid #475569;padding:8px 12px;border-radius:8px;margin-top:10px;margin-right:8px;font-size:14px;";
-    sel.innerHTML = `<option value="dark">🌑 Тёмный фон карточки</option><option value="light">☀️ Светлый фон карточки</option><option value="grad">🌌 Градиентный фон</option>`;
-    dlBtn.parentNode.insertBefore(sel, dlBtn);
-
-    const origClick = dlBtn.onclick;
-    dlBtn.onclick = function() {
-      const theme = sel.value;
-      if (theme === "dark") return origClick();
-      const origFill = CanvasRenderingContext2D.prototype.fillRect;
-      const origText = CanvasRenderingContext2D.prototype.fillText;
-      CanvasRenderingContext2D.prototype.fillRect = function(x, y, w, h) {
-        if (w === 840 && h === 520) {
-          if (theme === "light") {
-            this.fillStyle = "#f1f5f9";
-          } else {
-            const g = this.createLinearGradient(0, 0, 840, 520);
-            g.addColorStop(0, "#1e1b4b"); g.addColorStop(1, "#0f172a");
-            this.fillStyle = g;
-          }
-        }
-        return origFill.call(this, x, y, w, h);
-      };
-      CanvasRenderingContext2D.prototype.fillText = function(t, x, y) {
-        if (theme === "light" && (this.fillStyle === "#f8fafc" || this.fillStyle === "#cbd5e1" || this.fillStyle === "#94a3b8")) {
-          this.fillStyle = "#0f172a";
-        }
-        return origText.call(this, t, x, y);
-      };
-      origClick();
-      setTimeout(() => {
-        CanvasRenderingContext2D.prototype.fillRect = origFill;
-        CanvasRenderingContext2D.prototype.fillText = origText;
-      }, 500);
-    };
-  }
-};
 </script>
 </body>
 </html>
