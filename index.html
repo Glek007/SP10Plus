@@ -322,167 +322,35 @@ finalData = { target: inTarget ? "ЦЕЛЕВАЯ" : "НЕ ЦЕЛЕВАЯ", inTar
       <input type="text" id="fb-city" placeholder="Например: Москва">
       <label>Комментарий (впечатления, что совпало, а что нет):</label>
       <textarea id="fb-comment" rows="3" placeholder="Напишите пару слов..."></textarea>
-      <button type="button" id="send-btn" onclick="sendFeedback()">Отправить отзыв</button>
-      <div id="fb-done"></div>`;
+  const dobro = sums.get(1), neuro = sums.get(3), emocEmp = sums.get(5);
+  const privyaz = sums.get(6), trevoga = sums.get(7), stress = sums.get(10);
+  const inTarget = (trevoga <= 10) && (neuro <= 14) && (privyaz >= 20) && (stress <= 8) && ((dobro >= 20) || (emocEmp >= 18));
+  const scores = `Доброжелательность: ${dobro}; Нейротизм: ${neuro}; Эмпатия: ${emocEmp}; Социазависимость: ${privyaz}; Тревожность: ${trevoga}; Стресс: ${stress}`;
+  finalData = { target: inTarget ? "ЦЕЛЕВАЯ" : "НЕ ЦЕЛЕВАЯ", inTarget, scores, dobro, neuro, emocEmp, privyaz, trevoga, stress };
 
-const resetBtnHtml = `<button type="button" style="background:#444; margin-top:16px;" onclick="resetTest()">🔄 Пройти тест заново</button>`;
-res.innerHTML = scoresHtml + verdictHtml + shareBlockHtml + formHtml + resetBtnHtml;
-  const scalesCfg = [
-    ["Доброжелательность", dobro, 36, "#22c55e"],
-    ["Нейротизм", neuro, 30, "#f59e0b"],
-    ["Эмпатия", emocEmp, 28, "#38bdf8"],
-    ["Социазависимость", privyaz, 30, "#a855f7"],
-    ["Тревожность", trevoga, 24, "#ef4444"],
-    ["Стресс", stress, 20, "#ec4899"]
-  ];
-  function drawBars(rows) {
-    const noteEl = res.querySelector(".note");
-    if (!noteEl) return;
-    const peers = Array.isArray(rows) ? rows.filter(r => Reflect.get(r, "Пол") === userGender && Math.abs(Number(Reflect.get(r, "Возраст") || 0) - userAge) <= 5) : [];
-    const base = peers.length >= 3 ? peers : (Array.isArray(rows) ? rows : []);
-    const label = peers.length >= 3 ? "сверстники вашего пола" : "среднее по базе";
-    const allRows = Array.isArray(rows) ? rows : [];
-    const targRows = allRows.filter(r => Reflect.get(r, "Статус") === "ЦЕЛЕВАЯ");
-
-    const barsHtml = scalesCfg.map(item => {
-      const k = item.at(0), val = item.at(1), max = item.at(2), col = item.at(3);
-      const pct = Math.min(100, Math.round((val / max) * 100));
-      let avgHtml = "", markHtml = "";
-      if (base.length) {
-        const avg = (base.reduce((s, r) => s + Number(Reflect.get(r, k) || 0), 0) / base.length).toFixed(1);
-        const avgPct = Math.min(100, Math.round((avg / max) * 100));
-        avgHtml = `<span style="color:#94a3b8;font-size:12px;">(${label}: ${avg})</span>`;
-        markHtml = `<div style="position:absolute;left:${avgPct}%;top:-3px;bottom:-3px;width:2px;background:#fff;" title="Среднее: ${avg}"></div>`;
-      }
-      return `<div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px;"><span><b>${k}:</b> ${val} / ${max}</span>${avgHtml}</div><div style="position:relative;height:8px;background:#333;border-radius:4px;"><div style="width:${pct}%;height:100%;background:${col};border-radius:4px;"></div>${markHtml}</div></div>`;
-    }).join("");
-
-    noteEl.innerHTML = `<div style="text-align:center;margin-bottom:14px;"><canvas id="radarChart" width="340" height="290" style="max-width:100%;"></canvas><div style="font-size:12px;color:#94a3b8;">🟦 Ваш профиль · 🟨 Эталон · 🟩 Целевая группа · ⬜ Среднее по базе · 🟪 Друг
-
-</div></div>` + barsHtml;
-
-    const cv = document.getElementById("radarChart");
-    if (!cv) return;
-    const ctx = cv.getContext("2d");
-    const cx = 170, cy = 145, R = 95;
-    ctx.strokeStyle = "#444"; ctx.lineWidth = 1;
-    for (let step = 1; step <= 4; step++) {
-      ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const ang = -Math.PI / 2 + (i * Math.PI) / 3;
-        const r = (R * step) / 4;
-        const x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);
-        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.closePath(); ctx.stroke();
-    }
-    ctx.font = "11px sans-serif"; ctx.fillStyle = "#cbd5e1";
-    scalesCfg.forEach((item, i) => {
-      const ang = -Math.PI / 2 + (i * Math.PI) / 3;
-      const x = cx + R * Math.cos(ang), y = cy + R * Math.sin(ang);
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
-      const lx = cx + (R + 14) * Math.cos(ang), ly = cy + (R + 14) * Math.sin(ang);
-      ctx.textAlign = Math.abs(Math.cos(ang)) < 0.1 ? "center" : (Math.cos(ang) > 0 ? "left" : "right");
-      ctx.fillText(item.at(0), lx, ly + 4);
-    });
-    const drawPoly = (ratios, stroke, fill, dashed) => {
-      ctx.save(); ctx.beginPath();
-      if (dashed) ctx.setLineDash([4, 4]);
-      ratios.forEach((rat, i) => {
-        const ang = -Math.PI / 2 + (i * Math.PI) / 3;
-        const x = cx + R * rat * Math.cos(ang), y = cy + R * rat * Math.sin(ang);
-        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      });
-      ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
-      ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
-    };
-    if (base.length) {
-      const avgRatios = scalesCfg.map(item => Math.min(1, (base.reduce((s, r) => s + Number(Reflect.get(r, item.at(0)) || 0), 0) / base.length) / item.at(2)));
-      drawPoly(avgRatios, "#94a3b8", "rgba(148,163,184,0.15)", true);
-    }
-    const userRatios = scalesCfg.map(item => Math.min(1, item.at(1) / item.at(2)));
-        const idealRatios = new Array(20 / 36, 14 / 30, 18 / 28, 20 / 30, 10 / 24, 8 / 20);
-    drawPoly(idealRatios, "#eab308", "rgba(234,179,8,0.12)", true);
-    if (targRows.length) {
-      const targRatios = scalesCfg.map(item => Math.min(1, (targRows.reduce((s, r) => s + Number(Reflect.get(r, item.at(0)) || 0), 0) / targRows.length) / item.at(2)));
-      drawPoly(targRatios, "#22c55e", "rgba(34,197,94,0.18)", false);
-    }
-    drawPoly(userRatios, "#38bdf8", "rgba(56,189,248,0.3)", false);
-        if (friendScores) {
-      const friendRatios = scalesCfg.map((item, idx) => Math.min(1, friendScores.at(idx) / item.at(2)));
-      drawPoly(friendRatios, "#e879f9", "rgba(232,121,249,0.22)", false);
-    }
-  }
-  drawBars([]);
-  const avgUrl = "https://" + "script.google." + "com/macros/s/" + "AKfycbwR3QQHD9SSKZhtseOSkVlq83mOXJ1ZrP1dDBvC6RxlXwoKXIySEkvYbT7cHIvrYGX7/exec";
-  fetch(avgUrl).then(r => r.json()).then(drawBars).catch(() => {});
+  res.textContent = "";
+  const add = (tag, text, cls) => { const el = document.createElement(tag); if (text) el.textContent = text; if (cls) el.className = cls; res.appendChild(el); return el; };
+  add("h2", "РЕЗУЛЬТАТ");
+  add("p", inTarget ? "ВЫ ВХОДИТЕ В ЦЕЛЕВУЮ ГРУППУ" : "ВЫ НЕ ВХОДИТЕ В ЦЕЛЕВУЮ ГРУППУ", inTarget ? "ok" : "err");
+  add("h3", "Обратная связь");
+  add("label", "Насколько точным оказался результат?");
+  const sel = add("select"); sel.id = "fb-rating";
+  ["5 — Совсем точно", "4 — Скорее точно", "3 — Средне", "2 — Скорее не точно", "1 — Совсем не точно"].forEach((t, i) => {
+    const o = document.createElement("option"); o.value = String(5 - i); o.textContent = t; sel.appendChild(o);
+  });
+  add("label", "Ваш город:");
+  const cityInp = add("input"); cityInp.id = "fb-city"; cityInp.placeholder = "Например: Москва";
+  add("label", "Комментарий:");
+  const comm = add("textarea"); comm.id = "fb-comment"; comm.rows = 3;
+  const sendBtn = add("button", "Отправить отзыв"); sendBtn.id = "send-btn"; sendBtn.type = "button"; sendBtn.onclick = sendFeedback;
+  const done = add("div"); done.id = "fb-done";
   if (localStorage.getItem("sp10_sent") === "1") {
-    document.getElementById("send-btn").classList.add("hidden");
-    let sentHtml = '<p class="ok">Спасибо! Ваш отзыв и статистика уже отправлены.</p>';
-    sentHtml += '<a href="map.html" style="display:block;text-align:center;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;text-decoration:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:10px;">🌍 Посмотреть свой город на карте</a>';
-    if (finalData.inTarget) sentHtml += `<a class="tg-btn" href="${VK_CHAT_URL}" target="_blank">Перейти в закрытый чат ВКонтакте протокола</a>`;
-    document.getElementById("fb-done").innerHTML = sentHtml;
+    sendBtn.classList.add("hidden");
+    const p = document.createElement("p"); p.className = "ok"; p.textContent = "Спасибо! Ваш отзыв и статистика отправлены."; done.appendChild(p);
   }
-  const imgBtn = document.createElement("button");
-  imgBtn.type = "button";
-  imgBtn.style.cssText = "background:#334155;color:#f8fafc;border:1px solid #475569;margin-top:10px;";
-  imgBtn.textContent = "📸 Скачать карточку с результатом";
-  imgBtn.onclick = function() {
-    const c = document.createElement("canvas");
-    c.width = 840; c.height = 520;
-    const ctx = c.getContext("2d");
-    ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, 840, 520);
-    ctx.fillStyle = "#38bdf8"; ctx.font = "bold 30px sans-serif";
-    ctx.fillText("Мой профиль — Тест СП-10+", 45, 65);
-    ctx.fillStyle = "#94a3b8"; ctx.font = "20px sans-serif";
-    ctx.fillText("Статус: " + finalData.target + " · Время: " + testDurationSec + " сек.", 45, 105);
+  const rst = add("button", "Пройти тест заново"); rst.type = "button"; rst.style.background = "#444"; rst.onclick = resetTest;
+}
 
-    const list = new Array(
-      "Доброжелательность: " + dobro + " / 36",
-      "Нейротизм: " + neuro + " / 30",
-      "Эмпатия: " + emocEmp + " / 28",
-      "Социазависимость: " + privyaz + " / 30",
-      "Тревожность: " + trevoga + " / 24",
-      "Стресс: " + stress + " / 20"
-    );
-    ctx.fillStyle = "#f8fafc"; ctx.font = "23px sans-serif";
-    list.forEach((line, idx) => ctx.fillText(line, 45, 165 + idx * 46));
-
-    const cx = 635, cy = 240, R = 85;
-    const labels = new Array("Доброжелат.", "Нейротизм", "Эмпатия", "Социазависимость", "Тревожность", "Стресс");
-    ctx.strokeStyle = "#334155"; ctx.lineWidth = 1;
-    for (let st = 1; st <= 4; st++) {
-      ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const ang = -Math.PI / 2 + (i * Math.PI) / 3, r = (R * st) / 4;
-        const x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);
-        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.closePath(); ctx.stroke();
-    }
-    ctx.font = "12px sans-serif"; ctx.fillStyle = "#cbd5e1";
-    labels.forEach((lbl, i) => {
-      const ang = -Math.PI / 2 + (i * Math.PI) / 3;
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.cos(ang), cy + R * Math.sin(ang)); ctx.stroke();
-      ctx.textAlign = Math.abs(Math.cos(ang)) < 0.1 ? "center" : (Math.cos(ang) > 0 ? "left" : "right");
-      ctx.fillText(lbl, cx + (R + 12) * Math.cos(ang), cy + (R + 12) * Math.sin(ang) + 4);
-    });
-
-    const drawPoly = (rats, stroke, fill, dash) => {
-      ctx.save(); ctx.beginPath();
-      if (dash) ctx.setLineDash(new Array(4, 4));
-      rats.forEach((rat, i) => {
-        const ang = -Math.PI / 2 + (i * Math.PI) / 3;
-        const x = cx + R * Math.min(1, rat) * Math.cos(ang), y = cy + R * Math.min(1, rat) * Math.sin(ang);
-        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      });
-      ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
-      ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
-    };
-    drawPoly(new Array(20 / 36, 14 / 30, 18 / 28, 20 / 30, 10 / 24, 8 / 20), "#eab308", "rgba(234,179,8,0.12)", true);
-    drawPoly(new Array(dobro / 36, neuro / 30, emocEmp / 28, privyaz / 30, trevoga / 24, stress / 20), "#38bdf8", "rgba(56,189,248,0.3)", false);
-
-    ctx.textAlign =
 const CITY_API = "https://" + "geocoding-api.open-meteo." + "com/v1/search";
 let selectedCity = "", selectedTz = "", cityTimer;
 
@@ -534,26 +402,13 @@ function sendFeedback() {
   const rawAns = {};
   document.querySelectorAll('#test-screen input[type="radio"]:checked').forEach(el => {
     rawAns[el.name] = Number(el.value);
-  });
-
-  const GS_URL = "https://" + "script.google." + "com/macros/s/" + "AKfycbwR3QQHD9SSKZhtseOSkVlq83mOXJ1ZrP1dDBvC6RxlXwoKXIySEkvYbT7cHIvrYGX7/exec";
-  fetch(GS_URL, {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      target: finalData.target,
-      gender: userGender,
-      age: userAge,
-      city: city,
-      tz: tz,
-      dobro: finalData.dobro,
-      neuro: finalData.neuro,
-      emocEmp: finalData.emocEmp,
-      privyaz: finalData.privyaz,
-      trevoga: finalData.trevoga,
-      stress: finalData.stress,
-      rating: rating,
+        });
+    const url = "https://" + "://google.com";
+    fetch(url, {
+      method: "POST",
+      body: JSON.stringify({
+        gender: userGender, age: userAge, city: city, tz: tz,
+        target: finalData.target, scores: finalData.scores, rating: rating,
       comment: comment,
       answers: rawAns,
       timeSec: testDurationSec
