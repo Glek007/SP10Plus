@@ -291,7 +291,7 @@ async function renderMarkers() {
 
   const pctTarget = n ? Math.round(targ * 100 / n) : 0;
   document.getElementById("demoBar").innerHTML = n
-    ? `<div style="font-size:1.05rem;font-weight:700;color:#38bdf8;margin-bottom:6px;">🎯 В целевую группу вошли ${pctTarget}% участников (${targ} из ${n} чел.)</div><b>Выборка:</b> ${n} чел. (М: ${men} / Ж: ${women}) · <b>Ср. возраст:</b> ${avgAge} лет · <b>Ср. точность:</b> ${avgRate}/5`
+    ? `<div style="font-size:1.05rem;font-weight:700;color:#38bdf8;margin-bottom:6px;">🎯 В целевую группу вошли ${pctTarget}% участников (${targ} из ${n} чел.)</div><b>Выборка:</b> ${n} чел. (М: ${men} / Ж: ${women}) · <b>Ср. возраст:</b> ${avgAge} лет`
     : "По выбранным фильтрам пока нет анкет.";
 
   const countBy = (fn) => {
