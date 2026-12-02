@@ -143,7 +143,7 @@
     🟢 Благоприятный уровень (для тревоги/стресса — низкий, для эмпатии/доброжелательности — высокий) · 🟡 Средний · 🔴 Зона напряжения / низкий ресурс
   </div>
   <div class="status-bar" id="statusBar">
-    Открытая научная база СП-10+: все анкеты, оценки точности, комментарии и ответы доступны для анализа и выгрузки.
+    Открытая научная база СП-10+: все анкеты, комментарии и ответы доступны для анализа и выгрузки.
   </div>
 </div>
 <script>
@@ -288,7 +288,6 @@ async function renderMarkers() {
   const women = filtered.filter(r => r["Пол"] === "Женский").length;
   const targ = filtered.filter(r => r["Статус"] === "ЦЕЛЕВАЯ").length;
   const avgAge = n ? (filtered.reduce((s, r) => s + Number(r["Возраст"] || 0), 0) / n).toFixed(1) : 0;
-  const avgRate = n ? (filtered.reduce((s, r) => s + Number(r["Точность"] || 0), 0) / n).toFixed(1) : 0;
 
   const pctTarget = n ? Math.round(targ * 100 / n) : 0;
   document.getElementById("demoBar").innerHTML = n
@@ -353,7 +352,7 @@ async function renderMarkers() {
     ? `<div class="stat-card"><div class="stat-title" style="font-weight:700;color:#f8fafc;margin-bottom:10px;">💬 Отзывы участников (${withComm.length})</div>` +
       withComm.map(r => {
         const city = esc(String(Reflect.get(r, "Город") || "Город не указан").split("(").at(0).trim());
-        const meta = `${city} · ${esc(Reflect.get(r, "Пол") || "")}, ${esc(Reflect.get(r, "Возраст") || "")} · Точность: ${esc(Reflect.get(r, "Точность") || "-")}/5`;
+        const meta = `${city} · ${esc(Reflect.get(r, "Пол") || "")}, ${esc(Reflect.get(r, "Возраст") || "")}`;
         return `<div style="padding:8px 0;border-bottom:1px solid #334155;"><div style="font-size:0.8rem;color:#94a3b8;margin-bottom:2px;">${meta}</div><div style="font-size:0.9rem;color:#f8fafc;">${esc(Reflect.get(r, "Комментарий"))}</div></div>`;
       }).join("") + `</div>`
     : "";
@@ -408,7 +407,7 @@ async function renderMarkers() {
       const rowsHtml = scales.map(k => `<tr><td>${k}</td><td>${r[k] || 0} / ${maxMap[k]}</td></tr>`).join("");
       const comm = r["Комментарий"] ? `<div><b>Комментарий:</b> ${r["Комментарий"]}</div>` : "";
       const ans = r["Ответы"] ? `<div style="word-break:break-all;margin-top:4px;"><b>Ответы:</b> ${r["Ответы"]}</div>` : "";
-      const fullBtn = `<details style="margin-top:8px;"><summary style="cursor:pointer;color:#38bdf8;font-weight:600;">🔬 Открыть все данные анкеты</summary><div style="margin-top:6px;font-size:12px;max-height:140px;overflow-y:auto;"><div><b>Точность:</b> ${r["Точность"] || "-"}/5 · <b>Время:</b> ${r["Время (сек)"] || "-"} сек. · <b>Пояс:</b> ${r["Часовой пояс"] || "-"}</div>${comm}${ans}</div></details>`;
+      const fullBtn = `<details style="margin-top:8px;"><summary style="cursor:pointer;color:#38bdf8;font-weight:600;">🔬 Открыть все данные анкеты</summary><div style="margin-top:6px;font-size:12px;max-height:140px;overflow-y:auto;"><div><b>Время:</b> ${r["Время (сек)"] || "-"} сек. · <b>Пояс:</b> ${r["Часовой пояс"] || "-"}</div>${comm}${ans}</div></details>`;
       L.circleMarker([base.lat + jLat, base.lng + jLng], { radius: 9, fillColor: color, color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.85 })
         .bindPopup(`<b>${r["Город"] || "Не указан"}</b> (${r["Пол"]}, ${r["Возраст"]})<br>Статус: <b>${r["Статус"] || "-"}</b><table class="popup-table">${rowsHtml}</table>${fullBtn}`).addTo(markersLayer);
     }
