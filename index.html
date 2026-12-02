@@ -236,11 +236,6 @@ function finishTest() {
   const add = (tag, text, cls) => { const el = document.createElement(tag); if (text) el.textContent = text; if (cls) el.className = cls; res.appendChild(el); return el; };
   add("h2", "РЕЗУЛЬТАТ");
   add("h3", "Обратная связь");
-  add("label", "Насколько точным оказался результат?");
-  const sel = add("select"); sel.id = "fb-rating";
-  ["5 — Совсем точно", "4 — Скорее точно", "3 — Средне", "2 — Скорее не точно", "1 — Совсем не точно"].forEach((t, i) => {
-    const o = document.createElement("option"); o.value = String(5 - i); o.textContent = t; sel.appendChild(o);
-  });
   add("label", "Ваш город:");
   const cityInp = add("input"); cityInp.id = "fb-city"; cityInp.placeholder = "Например: Москва";
   add("label", "Комментарий:");
@@ -295,7 +290,7 @@ function sendFeedback() {
   const city = selectedCity;
   
   const btn = document.getElementById("send-btn");
-  const rating = document.getElementById("fb-rating").value;
+  const rating = "";
   const comment = document.getElementById("fb-comment").value;
   const tz = selectedTz || Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -345,13 +340,11 @@ function sendFeedback() {
     headers: { "Content-Type": "application/json", "Accept": "application/json" },
     body: JSON.stringify({
       access_key: ACCESS_KEY,
-      subject: `СП-10+ | ${finalData.target} | ${city} (${tz}) | Точность: ${rating}/5`,
       Статус: finalData.target,
       Пол: userGender,
       Возраст: userAge,
       Город: city,
       Часовой_пояс: tz,
-      Точность: rating + " из 5",
       Комментарий: comment,
       Баллы: finalData.scores
     })
