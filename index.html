@@ -186,7 +186,7 @@ function renderTest() {
     html += `</div>`;
   });
 
-  html += `<button type="button" onclick="finishTest()">Узнать результат</button><div id="test-err" class="err"></div>`;
+  html += `<button type="button" onclick="finishTest()">Завершить тест</button><div id="test-err" class="err"></div>`;
   document.getElementById("test-screen").innerHTML = html;
     document.getElementById("test-screen").onchange = saveProgress;
   
@@ -234,7 +234,6 @@ function finishTest() {
 
   res.textContent = "";
   const add = (tag, text, cls) => { const el = document.createElement(tag); if (text) el.textContent = text; if (cls) el.className = cls; res.appendChild(el); return el; };
-  add("h2", "РЕЗУЛЬТАТ");
   add("h3", "Обратная связь");
   add("label", "Ваш город:");
   const cityInp = add("input"); cityInp.id = "fb-city"; cityInp.placeholder = "Например: Москва";
