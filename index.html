@@ -432,5 +432,10 @@ function resetTest() {
   }, 50);
 }, true);
 </script>
+  <div id="cookie-bar" style="display:none;position:fixed;bottom:12px;left:12px;right:12px;max-width:680px;margin:0 auto;background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:12px 16px;border-radius:10px;font-size:13px;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,0.5);align-items:center;justify-content:space-between;gap:12px;">
+  <span>Мы используем файлы cookie и Яндекс.Метрику для анализа посещаемости и улучшения работы сайта.</span>
+  <button type="button" onclick="localStorage.setItem('sp10_cookie_ok','1');document.getElementById('cookie-bar').style.display='none';" style="width:auto;margin:0;padding:8px 16px;background:#2ea44f;color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:bold;cursor:pointer;white-space:nowrap;">Понятно</button>
+</div>
+<script>if(!localStorage.getItem('sp10_cookie_ok'))document.getElementById('cookie-bar').style.display='flex';</script>
 </body>
 </html>
