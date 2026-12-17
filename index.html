@@ -200,26 +200,40 @@ function finishTest() {
   testDurationSec = Math.max(1, Math.round((Date.now() - st) / 1000));
     const err = document.getElementById("test-err");
   const sums = new Map();
-    for (let k = 1; k <= 10; k++) sums.set(k, 0);
+  for (let k = 1; k <= 10; k++) sums.set(k, 0);
 
-    for (let i = 0; i < questions.length; i++) {
-      const el = document.querySelector(`input[name="q${i}"]:checked`);
-      if (!el) { err.textContent = `Ответьте на вопрос №${i + 1}`; return; }
-      const q = questions.at(i);
-      const val = parseInt(el.value, 10);
-      const min = (q.s === 7 || q.s === 10) ? 0 : 1;
-      const max = (q.s === 7 || q.s === 10) ? 4 : 5;
-      const add = q.r ? (max + min - val) : val;
-      sums.set(q.s, sums.get(q.s) + add);
-    }
+  document.querySelectorAll('.q-card').forEach(c => c.style.outline = 'none');
 
-    for (let i = 0; i < sitQuestions.length; i++) {
-      const el = document.querySelector(`input[name="s${i}"]:checked`);
-      if (!el) { err.textContent = `Ответьте на ситуационный вопрос С${i + 1}`; return; }
-      const sq = sitQuestions.at(i);
-      const pts = sq.sc.at(parseInt(el.value, 10));
-      sums.set(sq.s, sums.get(sq.s) + pts);
+  for (let i = 0; i < questions.length; i++) {
+    const el = document.querySelector(`input[name="q${i}"]:checked`);
+    if (!el) {
+      err.textContent = `Ответьте на вопрос №${i + 1}`;
+      const card = document.querySelector(`input[name="q${i}"]`).closest('.q-card');
+      card.style.outline = '2px solid #f43f5e';
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
     }
+    const q = questions.at(i);
+    const val = parseInt(el.value, 10);
+    const min = (q.s === 7 || q.s === 10) ? 0 : 1;
+    const max = (q.s === 7 || q.s === 10) ? 4 : 5;
+    const add = q.r ? (max + min - val) : val;
+    sums.set(q.s, sums.get(q.s) + add);
+  }
+
+  for (let i = 0; i < sitQuestions.length; i++) {
+    const el = document.querySelector(`input[name="s${i}"]:checked`);
+    if (!el) {
+      err.textContent = `Ответьте на ситуационный вопрос С${i + 1}`;
+      const card = document.querySelector(`input[name="s${i}"]`).closest('.q-card');
+      card.style.outline = '2px solid #f43f5e';
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const sq = sitQuestions.at(i);
+    const pts = sq.sc.at(parseInt(el.value, 10));
+    sums.set(sq.s, sums.get(sq.s) + pts);
+  }
 
     document.getElementById("test-screen").classList.add("hidden");
     const res = document.getElementById("result-screen");
