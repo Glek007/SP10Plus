@@ -1,19 +1,20 @@
 <!DOCTYPE html> <!-- © 2026 Glek007 (SP10Plus). Все права защищены. Условия использования: LICENSE.txt -->
 <html lang="ru">
 <head>
-  <!-- Yandex.Metrika counter -->
-<script type="text/javascript">
-    (function(m,e,t,r,i,k,a){
-        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-        m[i].l=1*new Date();
-        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114770254', 'ym');
-
-    ym(114770254, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+<script>
+function startAnalytics() {
+  if (window.analyticsOn) return;
+  window.analyticsOn = true;
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://mc.yandex.' + 'ru/metrika/tag.js?id=114770254';
+  s.onload = () => ym(114770254, 'init', { webvisor: true, clickmap: true, accurateTrackBounce: true, trackLinks: true });
+  document.head.appendChild(s);
+}
+window.ym = window.ym || function() { (window.ym.a = window.ym.a || []).push(arguments); };
+window.ym.l = 1 * new Date();
+if (localStorage.getItem('sp10_cookie_ok') === '1') startAnalytics();
 </script>
-<noscript><div><img src="https://mc.yandex.ru/watch/114770254" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-<!-- /Yandex.Metrika counter -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="google-site-verification" content="-8fQ6kcaUsvo0n4VANe8V-xvyj18OIvlXtgwZUixr74" />
@@ -668,10 +669,22 @@ function renderAdvancedAnalytics() {
     <footer style="text-align:center;color:#64748b;font-size:12px;padding:18px 10px;">
     © 2026 Glek007 (SP10Plus). Все права защищены. Условия использования: LICENSE.txt
   </footer>
-  <div id="cookie-bar" style="display:none;position:fixed;bottom:12px;left:12px;right:12px;max-width:680px;margin:0 auto;background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:12px 16px;border-radius:10px;font-size:13px;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,0.5);align-items:center;justify-content:space-between;gap:12px;">
-  <span>Мы используем файлы cookie и Яндекс.Метрику для анализа посещаемости и улучшения работы сайта.</span>
-  <button type="button" onclick="localStorage.setItem('sp10_cookie_ok','1');document.getElementById('cookie-bar').style.display='none';" style="width:auto;margin:0;padding:8px 16px;background:#2ea44f;color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:bold;cursor:pointer;white-space:nowrap;">Понятно</button>
+<div id="cookie-bar" style="display:none;position:fixed;bottom:12px;left:12px;right:12px;max-width:680px;margin:0 auto;background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:12px 16px;border-radius:10px;font-size:13px;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,0.5);flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+  <span style="flex:1 1 260px;">Мы используем cookie и Яндекс.Метрику для анализа посещаемости.</span>
+  <div style="display:flex;gap:8px;">
+    <button type="button" onclick="setCookieChoice('1')" style="width:auto;margin:0;padding:8px 14px;background:#2ea44f;color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:bold;cursor:pointer;">Принять</button>
+    <button type="button" onclick="setCookieChoice('0')" style="width:auto;margin:0;padding:8px 14px;background:#475569;color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:bold;cursor:pointer;">Отклонить</button>
+  </div>
 </div>
-<script>if(!localStorage.getItem('sp10_cookie_ok'))document.getElementById('cookie-bar').style.display='flex';</script>
+<script>
+function setCookieChoice(val) {
+  localStorage.setItem('sp10_cookie_ok', val);
+  document.getElementById('cookie-bar').style.display = 'none';
+  if (val === '1' && typeof startAnalytics === 'function') startAnalytics();
+}
+if (!localStorage.getItem('sp10_cookie_ok')) {
+  document.getElementById('cookie-bar').style.display = 'flex';
+}
+</script>
 </body>
 </html>
