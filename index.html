@@ -151,7 +151,7 @@ function adaptSit(age) {
   localStorage.setItem("sp10_age", userAge);
   localStorage.setItem("sp10_started", "1");
       localStorage.setItem("sp10_start_ts", Date.now());
-    
+    adaptSit(userAge);
     renderTest();
   }
   
