@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Если вы используете методику СП-10+ в исследовании, пожалуйста, цитируйте её следующим образом."
+title: "Тест СП-10+ (SP10Plus): многофакторный онлайн-опросник"
+authors:
+  - alias: "Glek007"
+date-released: 2026-12-20
+url: "https://glek007.github.io/SP10Plus/"
+repository-code: "https://github.com/Glek007/SP10Plus"
+keywords:
+  - psychometrics
+  - psychological assessment
+  - personality test
+  - online questionnaire
+  - Russian
+  
