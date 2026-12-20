@@ -429,25 +429,7 @@ function resetTest() {
     if (localStorage.getItem("sp10_finished") === "1") {
       finishTest();
     }
-  }
 
-})();
-  document.addEventListener("click", function(e) {
-  const btn = e.target.closest("button");
-  if (!btn || !btn.textContent.includes("Результат")) return;
-  setTimeout(() => {
-    for (let i = 1; i <= 38; i++) {
-      if (!document.querySelector(`input[name="q${i}"]:checked`)) {
-        const el = document.querySelector(`input[name="q${i}"]`)?.closest("div");
-        if (el) {
-          el.style.outline = "2px solid #f43f5e";
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-        break;
-      }
-    }
-  }, 50);
-}, true);
 </script>
   <div id="cookie-bar" style="display:none;position:fixed;bottom:12px;left:12px;right:12px;max-width:680px;margin:0 auto;background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:12px 16px;border-radius:10px;font-size:13px;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,0.5);flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
   <span style="flex:1 1 260px;">Мы используем cookie и Яндекс.Метрику для анализа посещаемости.</span>
