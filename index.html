@@ -419,6 +419,7 @@ function resetTest() {
     userAge = parseInt(a, 10);
     document.getElementById("gate-screen").classList.add("hidden");
     document.getElementById("test-screen").classList.remove("hidden");
+    adaptSit(userAge);
     renderTest();
     const ans = JSON.parse(localStorage.getItem("sp10_answers") || "{}");
     for (const [name, val] of Object.entries(ans)) {
