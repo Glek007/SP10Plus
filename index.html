@@ -428,7 +428,7 @@ function resetTest() {
     for (const [name, val] of Object.entries(ans)) {
       const radio = document.querySelector(`input[name="${name}"][value="${val}"]`);
       if (radio) radio.checked = true;
-    }
+    })();
     if (localStorage.getItem("sp10_finished") === "1") {
       finishTest();
     }
