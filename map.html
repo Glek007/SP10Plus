@@ -453,16 +453,23 @@ window.downloadCSV = function() {
     lines.push(keys.map(function(k) { return '"' + String(r[k] || "").replace(/"/g, '""') + '"'; }).join(";"));
   });
   const txt = lines.join("\r\n");
-  const bytes = new Uint8Array(txt.length);
-  for (let i = 0; i < txt.length; i++) {
-    const c = txt.charCodeAt(i);
-    if (c < 128) bytes[i] = c;
-    else if (c === 1025) bytes[i] = 168;
-    else if (c === 1105) bytes[i] = 184;
-    else if (c >= 1040 && c <= 1103) bytes[i] = c - 848;
-    else bytes[i] = 63;
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  let blob;
+  if (isMobile) {
+    blob = new Blob(["\uFEFF" + txt], { type: "text/csv;charset=utf-8;" });
+  } else {
+    const bytes = new Uint8Array(txt.length);
+    for (let i = 0; i < txt.length; i++) {
+      const c = txt.charCodeAt(i);
+      if (c < 128) bytes[i] = c;
+      else if (c === 1025) bytes[i] = 168;
+      else if (c === 1105) bytes[i] = 184;
+      else if (c >= 1040 && c <= 1103) bytes[i] = c - 848;
+      else bytes[i] = 63;
+    }
+    blob = new Blob([bytes], { type: "text/csv;charset=windows-1251;" });
   }
-  const blob = new Blob([bytes], { type: "text/csv;charset=windows-1251;" });
+
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "sp10plus_data.csv";
