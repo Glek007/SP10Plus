@@ -244,6 +244,7 @@ function finishTest() {
       err.textContent = `Ответьте на ситуационный вопрос С${i + 1}`;
       const card = document.querySelector(`input[name="s${i}"]`).closest('.q-card');
       card.style.outline = '2px solid #f43f5e';
+      if (!card.querySelector('.err-hint')) card.insertAdjacentHTML('beforeend', '<div class="err-hint" style="color:#f43f5e;font-size:13px;font-weight:600;margin-top:8px;">⚠️ Вы забыли ответить на этот вопрос</div>');
       card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
@@ -392,6 +393,7 @@ function sendFeedback() {
   });
 }
 function saveProgress() {
+    document.querySelectorAll('.q-card').forEach(c => { if (c.querySelector('input:checked')) { c.style.outline = ''; c.querySelector('.err-hint')?.remove(); } });
   const ans = {};
   document.querySelectorAll('#test-screen input[type="radio"]:checked').forEach(el => {
     ans[el.name] = el.value;
