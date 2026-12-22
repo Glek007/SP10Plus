@@ -271,11 +271,11 @@ function finishTest() {
   const cityInp = add("input"); cityInp.id = "fb-city"; cityInp.placeholder = "Например: Москва";
   add("label", "Комментарий:");
   const comm = add("textarea"); comm.id = "fb-comment"; comm.rows = 3;
-  const sendBtn = add("button", "Отправить отзыв"); sendBtn.id = "send-btn"; sendBtn.type = "button"; sendBtn.onclick = sendFeedback;
+  const sendBtn = add("button", "Отправить отзыв и получить результаты теста"); sendBtn.id = "send-btn"; sendBtn.type = "button"; sendBtn.onclick = sendFeedback;
   const done = add("div"); done.id = "fb-done";
   if (localStorage.getItem("sp10_sent") === "1") {
     sendBtn.classList.add("hidden");
-    const p = document.createElement("p"); p.className = "ok"; p.textContent = "Спасибо! Ваш отзыв и статистика отправлены."; done.appendChild(p);
+    const p = document.createElement("p"); p.className = "ok"; p.textContent = "Спасибо! Ваш отзыв и статистика отправлены, мы пришлём результаты теста вам на почту."; done.appendChild(p);
   }
   const rst = add("button", "Пройти тест заново"); rst.type = "button"; rst.style.background = "#444"; rst.onclick = resetTest;
 }
