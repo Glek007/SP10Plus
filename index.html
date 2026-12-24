@@ -52,7 +52,10 @@ if (localStorage.getItem('sp10_cookie_ok') === '1') startAnalytics();
 </head>
 <body>
 <div class="box">
-  <h1>ТЕСТ СП-10+</h1>
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h1 id="main-title" style="margin:0;">ТЕСТ СП-10+</h1>
+    <button type="button" onclick="toggleLang()" style="width:auto;padding:6px 12px;margin:0;background:#333;">EN / RU</button>
+  </div>
   <div id="gate-screen">
     <div class="note">Не является медицинским изделием, не предназначено для постановки диагнозов и имеет исключительно ознакомительный характер.</div>
     <label>Ваш пол:</label>
@@ -452,5 +455,6 @@ if (!localStorage.getItem('sp10_cookie_ok')) {
   document.getElementById('cookie-bar').style.display = 'flex';
 }
   </script>
+  <script src="lang.js"></script>
 </body>
 </html>
