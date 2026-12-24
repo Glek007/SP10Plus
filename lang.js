@@ -103,3 +103,21 @@ function syncResultScreen() {
 }
 new MutationObserver(syncResultScreen).observe(document.getElementById('result-screen'), { childList: true, attributes: true });
 syncResultScreen();
+if (curLang === 'en') {
+  const cb = document.querySelector('#cookie-bar span');
+  const cbs = document.querySelectorAll('#cookie-bar button');
+  if (cb) cb.textContent = 'We use cookies and analytics to analyze traffic.';
+  if (cbs[0]) cbs[0].textContent = 'Accept';
+  if (cbs[1]) cbs[1].textContent = 'Decline';
+  const origRender = renderTest;
+  renderTest = function() {
+    origRender();
+    const n = document.querySelectorAll('#test-screen .note');
+    if (n[0]) n[0].innerHTML = '<b>Part 1. Rate how much these statements describe you:</b><br><b>1</b> — not at all<br><b>2</b> — mostly not<br><b>3</b> — somewhat<br><b>4</b> — mostly yes<br><b>5</b> — definitely yes';
+    if (n[1]) n[1].innerHTML = '<b>Part 2. How often do you experience these states (including the past month):</b><br><b>0</b> — never<br><b>1</b> — rarely<br><b>2</b> — sometimes<br><b>3</b> — often<br><b>4</b> — always';
+    if (n[2]) n[2].innerHTML = '<b>Part 3. Situational questions</b><br>Choose the option closest to your real reaction.';
+    const b = document.querySelector('#test-screen button');
+    if (b) b.textContent = 'Finish test';
+  };
+  if (!document.getElementById('test-screen').classList.contains('hidden')) renderTest();
+}
