@@ -79,3 +79,17 @@ if (curLang === 'en') {
   };
   if (userAge) adaptSit(userAge);
 }
+const origFinish = finishTest;
+finishTest = function() {
+  origFinish();
+  const res = document.getElementById('result-screen');
+  if (!res || res.classList.contains('hidden')) return;
+  const scText = curLang === 'en'
+    ? `Agreeableness: ${finalData.dobro}; Neuroticism: ${finalData.neuro}; Empathy: ${finalData.emocEmp}; Social Dependence: ${finalData.privyaz}; Anxiety: ${finalData.trevoga}; Stress: ${finalData.stress}`
+    : finalData.scores;
+  const box = document.createElement('div');
+  box.className = 'note';
+  box.style.marginTop = '12px';
+  box.innerHTML = `<b>${curLang === 'en' ? 'Your results:' : 'Ваши результаты:'}</b><br>${scText}`;
+  res.insertBefore(box, document.getElementById('fb-done'));
+};
