@@ -79,43 +79,27 @@ if (curLang === 'en') {
   };
   if (userAge) adaptSit(userAge);
 }
-const origFinish = finishTest;
-finishTest = function() {
-  origFinish();
+function syncResultScreen() {
   const res = document.getElementById('result-screen');
   if (!res || res.classList.contains('hidden')) return;
-  const scText = curLang === 'en'
-    ? `Agreeableness: ${finalData.dobro}; Neuroticism: ${finalData.neuro}; Empathy: ${finalData.emocEmp}; Social Dependence: ${finalData.privyaz}; Anxiety: ${finalData.trevoga}; Stress: ${finalData.stress}`
-    : finalData.scores;
-  const box = document.createElement('div');
-  box.className = 'note';
-  box.style.marginTop = '12px';
-  box.innerHTML = `<b>${curLang === 'en' ? 'Your results:' : 'Ваши результаты:'}</b><br>${scText}`;
-  res.insertBefore(box, document.getElementById('fb-done'));
-};
-if (curLang === 'en') {
-  const origRender = renderTest;
-  renderTest = function() {
-    origRender();
-    const n = document.querySelectorAll('#test-screen .note');
-    if (n[0]) n[0].innerHTML = '<b>Part 1. Rate how much these statements describe you:</b><br><b>1</b> — not at all<br><b>2</b> — mostly not<br><b>3</b> — somewhat<br><b>4</b> — mostly yes<br><b>5</b> — definitely yes';
-    if (n[1]) n[1].innerHTML = '<b>Part 2. How often do you experience these states (including the past month):</b><br><b>0</b> — never<br><b>1</b> — rarely<br><b>2</b> — sometimes<br><b>3</b> — often<br><b>4</b> — always';
-    if (n[2]) n[2].innerHTML = '<b>Part 3. Situational questions</b><br>Choose the option closest to your real reaction.';
-    const b = document.querySelector('#test-screen button');
-    if (b) b.textContent = 'Finish test';
-  };
-  const origLoadCities = loadCities;
-  loadCities = function(q, inp, box) {
-    fetch(CITY_API + "?count=5&language=en&name=" + encodeURIComponent(q)).then(r => r.json()).then(d => {
-      box.innerHTML = "";
-      (d.results || []).forEach(c => {
-        const label = c.name + (c.admin1 ? " (" + c.admin1 + ")" : "");
-        const row = document.createElement("div"); row.textContent = label;
-        row.style.cssText = "padding:10px;border-bottom:1px solid #334155;color:#fff;cursor:pointer;";
-        row.onpointerdown = e => { e.preventDefault(); inp.value = label; selectedCity = label; selectedTz = c.timezone || ""; box.style.display = "none"; };
-        box.appendChild(row);
-      });
-      box.style.display = box.children.length ? "block" : "none";
-    });
-  };
+  if (curLang === 'en') {
+    res.querySelector('h3').textContent = 'Feedback';
+    const lbs = res.querySelectorAll('label');
+    if (lbs[0]) lbs[0].textContent = 'Your city (for regional stats):';
+    if (lbs[1]) lbs[1].textContent = 'Comment:';
+    const ci = document.getElementById('fb-city');
+    if (ci) ci.placeholder = 'e.g. New York';
+    const sb = document.getElementById('send-btn');
+    if (sb) sb.textContent = 'Submit feedback';
+    const btns = res.querySelectorAll('button');
+    if (btns[1]) btns[1].textContent = 'Take the test again';
+  }
+  if (!document.getElementById('res-scores-box')) {
+    const sc = curLang === 'en' ? `Agreeableness: ${finalData.dobro}; Neuroticism: ${finalData.neuro}; Empathy: ${finalData.emocEmp}; Social Dependence: ${finalData.privyaz}; Anxiety: ${finalData.trevoga}; Stress: ${finalData.stress}` : finalData.scores;
+    const box = document.createElement('div'); box.id = 'res-scores-box'; box.className = 'note'; box.style.marginTop = '12px';
+    box.innerHTML = `<b>${curLang === 'en' ? 'Your results:' : 'Ваши результаты:'}</b><br>${sc}`;
+    res.insertBefore(box, document.getElementById('fb-done'));
+  }
 }
+new MutationObserver(syncResultScreen).observe(document.getElementById('result-screen'), { childList: true, attributes: true });
+syncResultScreen();
