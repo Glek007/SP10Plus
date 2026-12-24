@@ -121,3 +121,21 @@ if (curLang === 'en') {
   };
   if (!document.getElementById('test-screen').classList.contains('hidden')) renderTest();
 }
+if (curLang === 'en') {
+  loadCities = (q, inp, box) => fetch(`${CITY_API}?count=5&language=en&name=${encodeURIComponent(q)}`).then(r => r.json()).then(d => {
+    box.innerHTML = "";
+    (d.results || []).forEach(c => {
+      const l = c.name + (c.admin1 ? ` (${c.admin1})` : ""), r = document.createElement("div");
+      r.textContent = l; r.style.cssText = "padding:10px;border-bottom:1px solid #334155;color:#fff;cursor:pointer;";
+      r.onpointerdown = e => { e.preventDefault(); inp.value = l; selectedCity = l; selectedTz = c.timezone || ""; box.style.display = "none"; };
+      box.appendChild(r);
+    });
+    box.style.display = box.children.length ? "block" : "none";
+  });
+  const origChk = checkAccess; checkAccess = () => { origChk(); const m = document.getElementById('gate-msg'); if (m && m.textContent) m.textContent = 'Please select your gender and enter a valid age.'; };
+  const origFin = finishTest;
+  finishTest = () => { origFin(); const e = document.getElementById('test-err'); if (e && e.textContent) e.textContent = e.textContent.replace('Ответьте на вопрос №', 'Answer question #').replace('Ответьте на ситуационный вопрос С', 'Answer situational question S'); document.querySelectorAll('.err-hint').forEach(h => h.textContent = '⚠ You forgot to answer this question'); };
+  const origSend = sendFeedback;
+  sendFeedback = () => { if (!selectedCity) { alert('Please select a city from the list!'); return; } origSend(); const b = document.getElementById('send-btn'); if (b) b.textContent = 'Sending...'; };
+  new MutationObserver(() => { const d = document.getElementById('fb-done'); if (d && d.textContent.includes('Спасибо')) d.innerHTML = '<p class="ok">Thank you! Your feedback and stats have been sent.</p>'; }).observe(document.getElementById('result-screen'), { childList: true, subtree: true });
+}
