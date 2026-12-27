@@ -92,7 +92,7 @@ function applyLang(L) {
     'Стресс:': ({ en: 'Stress:', fr: 'Stress :', de: 'Stress:', es: 'Estrés:', it: 'Stress:', pt: 'Estresse:', pl: 'Stres:', cs: 'Stres:', id: 'Stres:', tr: 'Stres:', ar: 'التوتر:' }[L.code] || 'Stress:'),
   };
   new MutationObserver(() => {
-    document.querySelectorAll('#test-screen div, #result-screen h3, #result-screen label, #result-screen button, #result-screen p, #fb-done').forEach(el => {
+document.querySelectorAll('#result-screen div, #test-screen div, #result-screen h3, #result-screen label, #result-screen button, #result-screen p, #fb-done').forEach(el => {
       if (el.children.length === 0 && el.textContent) {
         for (const [ru, tr] of Object.entries(dict)) {
           if (el.textContent.includes(ru)) el.textContent = el.textContent.replace(ru, tr);
