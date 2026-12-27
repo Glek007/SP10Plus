@@ -19,7 +19,10 @@ let curLang = (urlLang && LANGS[urlLang]) ? urlLang : (localStorage.getItem('sp1
     if (k === curLang) o.selected = true;
     sel.appendChild(o);
   });
-  sel.onchange = () => { localStorage.setItem('sp10_lang', sel.value); location.reload(); };
+sel.onchange = () => {
+  localStorage.setItem('sp10_lang', sel.value);
+  location.search = '?lang=' + sel.value;
+};
   btn.replaceWith(sel);
 })();
 if (curLang !== 'ru') {
