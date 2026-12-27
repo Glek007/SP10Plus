@@ -26,3 +26,57 @@ window.SP10_LANG = {
     cookieOk: 'Accept',
     cookieNo: 'Decline'
   },
+  q: [
+    "I usually trust people until they give me a reason not to.",
+    "I like helping others even without personal benefit.",
+    "I try to stay away from conflicts.",
+    "I think most people are good at heart.",
+    "I forgive offenses easily.",
+    "I find it hard to say no.",
+    "I often feel anxious for no reason.",
+    "My mood changes frequently.",
+    "I get upset easily over small things.",
+    "I often feel tired and exhausted.",
+    "I find it hard to relax.",
+    "I tend to be self-critical.",
+    "It hurts me to see others suffer.",
+    "I often feel empathy for characters in movies or books.",
+    "I feel other people's joy as my own.",
+    "It is hard for me to stay indifferent when someone cries.",
+    "I often think about other people's feelings.",
+    "I am afraid of being abandoned.",
+    "I find it hard to trust a close person completely.",
+    "I often need confirmation that I am loved.",
+    "I start worrying if a close person takes a long time to reply.",
+    "I make contact with people easily.",
+    "It is important to me that a close person is always nearby.",
+    "I get nervous when talking to a stranger.",
+    "I am afraid of being judged.",
+    "I avoid making phone calls.",
+    "I find it hard to speak in front of a group.",
+    "I feel uncomfortable at social events.",
+    "I prefer writing rather than speaking.",
+    "I felt tense.",
+    "I had trouble falling asleep because of my thoughts.",
+    "I got irritated over small things.",
+    "I felt like I couldn't handle things.",
+    "I felt tired for no reason."
+  ],
+  sit: {
+    kid: [
+      { t: "S1. Another child took your toy without asking and says it is theirs. What do you do?", opts: ["1) Stay quiet and leave", "2) Calmly ask for it back", "3) Yell or try to take it back", "4) Tell an adult or teacher"] },
+      { t: "S2. A friend asks to play with your favorite toy, but you know they might break it.", opts: ["1) Let them play", "2) Say no", "3) Give another toy", "4) Say I need it right now"] },
+      { t: "S3. You see another child fall on the playground and cry.", opts: ["1) Go comfort them", "2) Walk past", "3) Call an adult", "4) Watch what others do"] }
+    ],
+    teen: [
+      { t: "S1. A classmate copied your work and handed it in as theirs. What do you do?", opts: ["1) Say nothing", "2) Talk to them in private", "3) Say it in front of everyone", "4) Tell the teacher"] },
+      { t: "S2. A friend asks to borrow something and you know they will not return it.", opts: ["1) Lend it", "2) Refuse", "3) Lend half", "4) Say I do not have it"] },
+      { t: "S3. You see a stranger crying in the street.", opts: ["1) Approach them", "2) Walk past", "3) Call someone", "4) Depends on the situation"] }
+    ],
+    adult: [
+      { t: "S1. A colleague took your work idea and presented it as theirs. What do you do?", opts: ["1) Stay quiet", "2) Talk to them in private", "3) Bring it up in the meeting", "4) Report to the manager"] },
+      { t: "S2. An acquaintance asks to borrow money and you know they will not pay it back.", opts: ["1) Lend the full amount", "2) Refuse", "3) Lend part of it", "4) Say I have no spare money"] },
+      { t: "S3. You see a stranger crying in the street.", opts: ["1) Approach them", "2) Walk past", "3) Call someone", "4) Depends on the situation"] }
+    ]
+  }
+};
