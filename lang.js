@@ -70,6 +70,8 @@ function applyLang(L) {
   const dict = {
     'Вы забыли ответить на этот вопрос': u.errHint || '⚠ Required',
     'Ответьте на вопрос №': u.errQ || 'Answer #',
+    'Ответьте на ситуационный вопрос С': u.errQ || 'Answer #',
+    'Спасибо! Ваш отзыв и статистика отправлены.': u.sentOk || 'Sent!',
     'Обратная связь': u.fbTitle || 'Feedback',
     'Ваш город:': u.cityLbl || 'City:',
     'Комментарий:': u.commLbl || 'Comment:',
