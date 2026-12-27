@@ -278,7 +278,7 @@ function finishTest() {
   const done = add("div"); done.id = "fb-done";
   if (localStorage.getItem("sp10_sent") === "1") {
     sendBtn.classList.add("hidden");
-    const p = document.createElement("p"); p.className = "ok"; p.textContent = "Спасибо! Ваш отзыв и статистика отправлены, мы пришлём результаты теста вам на почту."; done.appendChild(p);
+    const p = document.createElement("p"); p.className = "ok"; p.textContent = "Спасибо! Ваш отзыв и статистика отправлены."; done.appendChild(p);
   }
   const rst = add("button", "Пройти тест заново"); rst.type = "button"; rst.style.background = "#444"; rst.onclick = resetTest;
 }
