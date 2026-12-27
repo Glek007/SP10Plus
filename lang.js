@@ -116,7 +116,6 @@ if (fc && L.code !== 'ru') {
   fc.textContent = ft[L.code] || ft.en;
 }
 
-    });
     const ci = document.getElementById('fb-city');
     if (ci && u.cityPh) ci.placeholder = u.cityPh;
   }).observe(document.body, { childList: true, subtree: true });
