@@ -73,6 +73,7 @@ function applyLang(L) {
     'Ответьте на ситуационный вопрос С': u.errQ || 'Answer #',
     'Спасибо! Ваш отзыв и статистика отправлены.': u.sentOk || 'Sent!',
     'Обратная связь': u.fbTitle || 'Feedback',
+    'Отправка...': ({ en: 'Sending...', fr: 'Envoi...', de: 'Wird gesendet...', es: 'Enviando...', it: 'Invio...', pt: 'Enviando...', pl: 'Wysylanie...', cs: 'Odesilani...', id: 'Mengirim...', tr: 'Gonderiliyor...', ar: 'جارٍ الإرسال...' }[L.code] || 'Sending...'),
     'Ваш город:': u.cityLbl || 'City:',
     'Комментарий:': u.commLbl || 'Comment:',
     'Отправить отзыв и получить результаты теста': u.sendBtn || 'Send',
