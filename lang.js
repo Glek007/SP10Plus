@@ -82,7 +82,14 @@ function applyLang(L) {
     'Комментарий:': u.commLbl || 'Comment:',
     'Отправить отзыв и получить результаты теста': u.sendBtn || 'Send',
     'Пройти тест заново': u.againBtn || 'Restart',
-    'Спасибо! Ваш отзыв и статистика отправлены.': u.sentOk || 'Sent!'
+    'Спасибо! Ваш отзыв и статистика отправлены.': u.sentOk || 'Sent!',
+    'Ваши результаты': ({ en: 'Your Results', fr: 'Vos résultats', de: 'Ihre Ergebnisse', es: 'Tus resultados', it: 'I tuoi risultati', pt: 'Seus resultados', pl: 'Twoje wyniki', cs: 'Vaše výsledky', id: 'Hasil Anda', tr: 'Sonuçlarınız', ar: 'نتائجك' }[L.code] || 'Your Results'),
+    'Доброжелательность:': ({ en: 'Agreeableness:', fr: 'Agréabilité :', de: 'Verträglichkeit:', es: 'Amabilidad:', it: 'Gradevolezza:', pt: 'Amabilidade:', pl: 'Ugodowość:', cs: 'Přívětivost:', id: 'Keramahan:', tr: 'Uyumluluk:', ar: 'الطيبة:' }[L.code] || 'Agreeableness:'),
+    'Нейротизм:': ({ en: 'Neuroticism:', fr: 'Névrosisme :', de: 'Neurotizismus:', es: 'Neuroticismo:', it: 'Nevroticismo:', pt: 'Neuroticismo:', pl: 'Neurotyczność:', cs: 'Neuroticismus:', id: 'Neurotisisme:', tr: 'Nevrotiklik:', ar: 'العصابية:' }[L.code] || 'Neuroticism:'),
+    'Эмпатия:': ({ en: 'Empathy:', fr: 'Empathie :', de: 'Empathie:', es: 'Empatía:', it: 'Empatia:', pt: 'Empatia:', pl: 'Empatia:', cs: 'Empatie:', id: 'Empati:', tr: 'Empati:', ar: 'التعاطف:' }[L.code] || 'Empathy:'),
+    'Социозависимость:': ({ en: 'Social Dependence:', fr: 'Dépendance sociale :', de: 'Soziale Abhängigkeit:', es: 'Dependencia social:', it: 'Dipendenza sociale:', pt: 'Dependência social:', pl: 'Zależność społeczna:', cs: 'Sociální závislost:', id: 'Ketergantungan sosial:', tr: 'Sosyal Bağımlılık:', ar: 'الاعتماد الاجتماعي:' }[L.code] || 'Social Dependence:'),
+    'Тревожность:': ({ en: 'Anxiety:', fr: 'Anxiété :', de: 'Angst:', es: 'Ansiedad:', it: 'Ansia:', pt: 'Ansiedade:', pl: 'Lęk:', cs: 'Úzkost:', id: 'Kecemasan:', tr: 'Kaygı:', ar: 'القلق:' }[L.code] || 'Anxiety:'),
+    'Стресс:': ({ en: 'Stress:', fr: 'Stress :', de: 'Stress:', es: 'Estrés:', it: 'Stress:', pt: 'Estresse:', pl: 'Stres:', cs: 'Stres:', id: 'Stres:', tr: 'Stres:', ar: 'التوتر:' }[L.code] || 'Stress:'),
   };
   new MutationObserver(() => {
     document.querySelectorAll('#test-screen div, #result-screen h3, #result-screen label, #result-screen button, #result-screen p, #fb-done').forEach(el => {
