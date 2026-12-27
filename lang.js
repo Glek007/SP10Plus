@@ -85,7 +85,7 @@ function applyLang(L) {
         }
       }
     });
-    const ci = document.getElementById('city-input');
+    const ci = document.getElementById('fb-city');
     if (ci && u.cityPh) ci.placeholder = u.cityPh;
   }).observe(document.body, { childList: true, subtree: true });
 }
