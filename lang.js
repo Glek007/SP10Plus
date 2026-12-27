@@ -4,7 +4,8 @@ const LANGS = {
   cs: 'Čeština', id: 'Indonesia', tr: 'Türkçe', ar: 'العربية'
 };
 const navL = (navigator.language || 'en').slice(0, 2).toLowerCase();
-let curLang = localStorage.getItem('sp10_lang') || (LANGS[navL] ? navL : 'en');
+const urlLang = new URLSearchParams(location.search).get('lang');
+let curLang = (urlLang && LANGS[urlLang]) ? urlLang : (localStorage.getItem('sp10_lang') || (LANGS[navL] ? navL : 'en'));
 
 (function initPicker() {
   const btn = document.querySelector('button[onclick="toggleLang()"]');
