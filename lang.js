@@ -81,7 +81,7 @@ function applyLang(L) {
     'Спасибо! Ваш отзыв и статистика отправлены.': u.sentOk || 'Sent!'
   };
   new MutationObserver(() => {
-    document.querySelectorAll('#test-screen div, #feedback-screen h2, #feedback-screen label, #feedback-screen button, #feedback-screen div').forEach(el => {
+    document.querySelectorAll('#test-screen div, #result-screen h3, #result-screen label, #result-screen button, #result-screen p, #fb-done').forEach(el => {
       if (el.children.length === 0 && el.textContent) {
         for (const [ru, tr] of Object.entries(dict)) {
           if (el.textContent.includes(ru)) el.textContent = el.textContent.replace(ru, tr);
