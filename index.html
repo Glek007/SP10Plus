@@ -228,16 +228,19 @@ function renderTest() {
 let finalData = {};
 let testDurationSec = 0;
 function renderScoresHtml() {
-  const list = [
-    ["Доброжелательность", finalData.dobro],
-    ["Нейротизм", finalData.neuro],
-    ["Эмпатия", finalData.emocEmp],
-    ["Социозависимость", finalData.privyaz],
-    ["Тревожность", finalData.trevoga],
-    ["Стресс", finalData.stress]
-  ];
-  return `<div class="q-card"><h3>Ваши результаты</h3>` +
-    list.map(([k, v]) => `<div>${k}: ${v}</div>`).join("") + `</div>`;
+  const c = (typeof curLang !== 'undefined' && curLang) ? curLang : 'ru';
+  const titles = { ru: 'Ваши результаты', en: 'Your Results', fr: 'Vos résultats', de: 'Ihre Ergebnisse', es: 'Tus resultados', it: 'I tuoi risultati', pt: 'Seus resultados', pl: 'Twoje wyniki', cs: 'Vaše výsledky', id: 'Hasil Anda', tr: 'Sonuçlarınız', ar: 'نتائجك' };
+  const names = {
+    dobro: { ru: 'Доброжелательность', en: 'Agreeableness', fr: 'Agréabilité', de: 'Verträglichkeit', es: 'Amabilidad', it: 'Gradevolezza', pt: 'Amabilidade', pl: 'Ugodowość', cs: 'Přívětivost', id: 'Keramahan', tr: 'Uyumluluk', ar: 'الطيبة' },
+    neuro: { ru: 'Нейротизм', en: 'Neuroticism', fr: 'Névrosisme', de: 'Neurotizismus', es: 'Neuroticismo', it: 'Nevroticismo', pt: 'Neuroticismo', pl: 'Neurotyczność', cs: 'Neuroticismus', id: 'Neurotisisme', tr: 'Nevrotiklik', ar: 'العصابية' },
+    emocEmp: { ru: 'Эмпатия', en: 'Empathy', fr: 'Empathie', de: 'Empathie', es: 'Empatía', it: 'Empatia', pt: 'Empatia', pl: 'Empatia', cs: 'Empatie', id: 'Empati', tr: 'Empati', ar: 'التعاطف' },
+    privyaz: { ru: 'Социозависимость', en: 'Social Dependence', fr: 'Dépendance sociale', de: 'Soziale Abhängigkeit', es: 'Dependencia social', it: 'Dipendenza sociale', pt: 'Dependência social', pl: 'Zależność społeczna', cs: 'Sociální závislost', id: 'Ketergantungan sosial', tr: 'Sosyal Bağımlılık', ar: 'الاعتماد الاجتماعي' },
+    trevoga: { ru: 'Тревожность', en: 'Anxiety', fr: 'Anxiété', de: 'Angst', es: 'Ansiedad', it: 'Ansia', pt: 'Ansiedade', pl: 'Lęk', cs: 'Úzkost', id: 'Kecemasan', tr: 'Kaygı', ar: 'القلق' },
+    stress: { ru: 'Стресс', en: 'Stress', fr: 'Stress', de: 'Stress', es: 'Estrés', it: 'Stress', pt: 'Estresse', pl: 'Stres', cs: 'Stres', id: 'Stres', tr: 'Stres', ar: 'التوتر' }
+  };
+  const list = ['dobro', 'neuro', 'emocEmp', 'privyaz', 'trevoga', 'stress'].map(k => [names[k][c] || names[k].en, finalData[k]]);
+  return `<div class="q-card"><h3>${titles[c] || titles.en}</h3>` +
+    list.map(([k, v]) => `<div>${k}: <b>${v}</b></div>`).join("") + `</div>`;
 }
   
 function finishTest() {
