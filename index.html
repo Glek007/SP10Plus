@@ -237,7 +237,7 @@ function renderScoresHtml() {
     ["Стресс", finalData.stress]
   ];
   return `<div class="q-card"><h3>Ваши результаты</h3>` +
-    list.map(([k, v]) => `<div>${k}: <b>${v}</b></div>`).join("") + `</div>`;
+    list.map(([k, v]) => `<div>${k}: ${v}</div>`).join("") + `</div>`;
 }
   
 function finishTest() {
