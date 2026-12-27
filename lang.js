@@ -60,4 +60,32 @@ function applyLang(L) {
     if (b) b.textContent = u.finishBtn;
   };
   if (!document.getElementById('test-screen').classList.contains('hidden')) renderTest();
+    const origFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    if (typeof url === 'string' && url.includes('language=ru')) {
+      url = url.replace('language=ru', 'language=' + L.code);
+    }
+    return origFetch.call(this, url, opts);
+  };
+  const dict = {
+    'Вы забыли ответить на этот вопрос': u.errHint || '⚠ Required',
+    'Ответьте на вопрос №': u.errQ || 'Answer #',
+    'Обратная связь': u.fbTitle || 'Feedback',
+    'Ваш город:': u.cityLbl || 'City:',
+    'Комментарий:': u.commLbl || 'Comment:',
+    'Отправить отзыв и получить результаты теста': u.sendBtn || 'Send',
+    'Пройти тест заново': u.againBtn || 'Restart',
+    'Спасибо! Ваш отзыв и статистика отправлены.': u.sentOk || 'Sent!'
+  };
+  new MutationObserver(() => {
+    document.querySelectorAll('#test-screen div, #feedback-screen h2, #feedback-screen label, #feedback-screen button, #feedback-screen div').forEach(el => {
+      if (el.children.length === 0 && el.textContent) {
+        for (const [ru, tr] of Object.entries(dict)) {
+          if (el.textContent.includes(ru)) el.textContent = el.textContent.replace(ru, tr);
+        }
+      }
+    });
+    const ci = document.getElementById('city-input');
+    if (ci && u.cityPh) ci.placeholder = u.cityPh;
+  }).observe(document.body, { childList: true, subtree: true });
 }
