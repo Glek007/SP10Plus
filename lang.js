@@ -98,6 +98,24 @@ document.querySelectorAll('#result-screen div, #test-screen div, #result-screen 
           if (el.textContent.includes(ru)) el.textContent = el.textContent.replace(ru, tr);
         }
       }
+  const fc = document.getElementById('footer-copy');
+if (fc && L.code !== 'ru') {
+  const ft = {
+    en: '© 2026 Glek007 (SP10Plus). All rights reserved. Terms of use: LICENSE.txt',
+    fr: '© 2026 Glek007 (SP10Plus). Tous droits réservés. Conditions d\'utilisation : LICENSE.txt',
+    de: '© 2026 Glek007 (SP10Plus). Alle Rechte vorbehalten. Nutzungsbedingungen: LICENSE.txt',
+    es: '© 2026 Glek007 (SP10Plus). Todos los derechos reservados. Términos de uso: LICENSE.txt',
+    it: '© 2026 Glek007 (SP10Plus). Tutti i diritti riservati. Termini di utilizzo: LICENSE.txt',
+    pt: '© 2026 Glek007 (SP10Plus). Todos os direitos reservados. Termos de uso: LICENSE.txt',
+    pl: '© 2026 Glek007 (SP10Plus). Wszelkie prawa zastrzeżone. Warunki korzystania: LICENSE.txt',
+    cs: '© 2026 Glek007 (SP10Plus). Všechna práva vyhrazena. Podmínky použití: LICENSE.txt',
+    id: '© 2026 Glek007 (SP10Plus). Hak cipta dilindungi. Ketentuan penggunaan: LICENSE.txt',
+    tr: '© 2026 Glek007 (SP10Plus). Tüm hakları saklıdır. Kullanım koşulları: LICENSE.txt',
+    ar: '© 2026 Glek007 (SP10Plus). جميع الحقوق محفوظة. شروط الاستخدام: LICENSE.txt'
+  };
+  fc.textContent = ft[L.code] || ft.en;
+}
+
     });
     const ci = document.getElementById('fb-city');
     if (ci && u.cityPh) ci.placeholder = u.cityPh;
