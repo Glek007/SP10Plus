@@ -88,4 +88,18 @@ function applyLang(L) {
     const ci = document.getElementById('fb-city');
     if (ci && u.cityPh) ci.placeholder = u.cityPh;
   }).observe(document.body, { childList: true, subtree: true });
+    const origFinish = finishTest;
+  finishTest = function() {
+    origFinish();
+    const r = document.getElementById('result-screen');
+    if (r.classList.contains('hidden')) return;
+    const h3 = r.querySelector('h3'); if (h3) h3.textContent = u.fbTitle || 'Feedback';
+    const ls = r.querySelectorAll('label');
+    if (ls[0]) ls[0].textContent = u.cityLbl || 'City:';
+    if (ls[1]) ls[1].textContent = u.commLbl || 'Comment:';
+    const ci = document.getElementById('fb-city'); if (ci) ci.placeholder = u.cityPh || '';
+    const sb = document.getElementById('send-btn'); if (sb) sb.textContent = u.sendBtn || 'Send';
+    const bs = r.querySelectorAll('button');
+    if (bs[1]) bs[1].textContent = u.againBtn || 'Restart';
+  };
 }
