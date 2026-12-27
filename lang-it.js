@@ -12,6 +12,16 @@ window.SP10_LANG = {
     part2: '<b>Parte 2. Quanto spesso provi questi stati (incluso ultimo mese):</b><br><b>0</b> - mai<br><b>1</b> - raramente<br><b>2</b> - a volte<br><b>3</b> - spesso<br><b>4</b> - sempre',
     part3: '<b>Parte 3. Domande situazionali</b><br>Scegli la risposta piu vicina alla tua reazione reale.',
     finishBtn: 'Termina il test',
+    errQ: 'Rispondi alla domanda n. ',
+    errHint: 'Hai dimenticato di rispondere a questa domanda',
+    fbTitle: 'Feedback',
+    cityLbl: 'La tua citta:',
+    cityPh: 'Es.: Roma',
+    commLbl: 'Commento:',
+    sendBtn: 'Invia feedback e ottieni i risultati',
+    sentOk: 'Grazie! Il tuo feedback e le statistiche sono stati inviati.',
+    againBtn: 'Ripeti il test',
+    
     cookieTxt: 'Usiamo cookie e strumenti di analisi per monitorare il traffico.',
     cookieOk: 'Accetta',
     cookieNo: 'Rifiuta'
