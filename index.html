@@ -227,7 +227,19 @@ function renderTest() {
 
 let finalData = {};
 let testDurationSec = 0;
-
+function renderScoresHtml() {
+  const list = [
+    ["Доброжелательность", finalData.dobro],
+    ["Нейротизм", finalData.neuro],
+    ["Эмпатия", finalData.emocEmp],
+    ["Социозависимость", finalData.privyaz],
+    ["Тревожность", finalData.trevoga],
+    ["Стресс", finalData.stress]
+  ];
+  return `<div class="q-card"><h3>Ваши результаты</h3>` +
+    list.map(([k, v]) => `<div>${k}: <b>${v}</b></div>`).join("") + `</div>`;
+}
+  
 function finishTest() {
   const st = Number(localStorage.getItem("sp10_start_ts") || Date.now());
   testDurationSec = Math.max(1, Math.round((Date.now() - st) / 1000));
@@ -293,6 +305,7 @@ function finishTest() {
   if (localStorage.getItem("sp10_sent") === "1") {
     sendBtn.classList.add("hidden");
     const p = document.createElement("p"); p.className = "ok"; p.textContent = "Спасибо! Ваш отзыв и статистика отправлены."; done.appendChild(p);
+    done.innerHTML += renderScoresHtml();
   }
   const rst = add("button", "Пройти тест заново"); rst.type = "button"; rst.style.background = "#444"; rst.onclick = resetTest;
 }
@@ -373,7 +386,7 @@ function sendFeedback() {
     if (finished) return;
     finished = true;
     btn.classList.add("hidden");
-    let doneHtml = `<p class="ok">Спасибо! Ваш отзыв и статистика отправлены.</p>`;
+let doneHtml = `<p class="ok">Спасибо! Ваш отзыв и статистика отправлены.</p>` + renderScoresHtml();
     document.getElementById("fb-done").innerHTML = doneHtml; localStorage.setItem("sp10_sent", "1");
 
   }
