@@ -133,4 +133,4 @@ if (fc && L.code !== 'ru') {
     const bs = r.querySelectorAll('button');
     if (bs[1]) bs[1].textContent = u.againBtn || 'Restart';
   };
-}
+})();
