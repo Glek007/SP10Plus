@@ -426,6 +426,7 @@ let doneHtml = `<p class="ok">Спасибо! Ваш отзыв и статис�
   });
 }
 function saveProgress() {
+  document.getElementById('test-err').textContent = '';
     document.querySelectorAll('.q-card').forEach(c => { if (c.querySelector('input:checked')) { c.style.outline = ''; c.querySelector('.err-hint')?.remove(); } });
   const ans = {};
   document.querySelectorAll('#test-screen input[type="radio"]:checked').forEach(el => {
