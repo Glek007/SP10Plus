@@ -43,6 +43,24 @@ function applyLang(L) {
   u.genderOpts.forEach((t, i) => { if (opts[i]) opts[i].textContent = t; });
   document.getElementById('user-age').placeholder = u.agePh;
   document.querySelector('#gate-screen button').textContent = u.startBtn;
+  const fc = document.getElementById('footer-copy');
+if (fc && L.code !== 'ru') {
+  const m = {
+    en: 'All rights reserved. Terms of use:',
+    fr: 'Tous droits réservés. Conditions d\'utilisation :',
+    de: 'Alle Rechte vorbehalten. Nutzungsbedingungen:',
+    es: 'Todos los derechos reservados. Términos de uso:',
+    it: 'Tutti i diritti riservati. Termini di utilizzo:',
+    pt: 'Todos os direitos reservados. Termos de uso:',
+    pl: 'Wszelkie prawa zastrzeżone. Warunki korzystania:',
+    cs: 'Všechna práva vyhrazena. Podmínky použití:',
+    id: 'Hak cipta dilindungi. Ketentuan penggunaan:',
+    tr: 'Tüm hakları saklıdır. Kullanım koşulları:',
+    ar: 'جميع الحقوق محفوظة. شروط الاستخدام:'
+  };
+  fc.textContent = '© 2026 Glek007 (SP10Plus). ' + (m[L.code] || m.en) + ' LICENSE.txt';
+}
+
   const cb = document.querySelector('#cookie-bar span'), cbs = document.querySelectorAll('#cookie-bar button');
   if (cb) cb.textContent = u.cookieTxt;
   if (cbs[0]) cbs[0].textContent = u.cookieOk;
