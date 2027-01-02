@@ -389,7 +389,8 @@ function sendFeedback() {
     if (finished) return;
     finished = true;
     btn.classList.add("hidden");
-let doneHtml = `<p class="ok">Спасибо! Ваш отзыв и статистика отправлены.</p>` + renderScoresHtml();
+    const swapBox = `<div class="note" style="border-left:4px solid #2ea44f;margin-top:14px;"><b>SurveySwap Code:</b> <code>9KSG-R4UJ-Y5VD</code><br><a href="https://surveyswap.io/sr/9KSG-R4UJ-Y5VD" target="_blank" class="tg-btn" style="background:#2ea44f;margin-top:8px;">Claim Karma (9KSG-R4UJ-Y5VD)</a></div>`;
+let doneHtml = `<p class="ok">Спасибо! Ваш отзыв и статистика отправлены.</p>` + renderScoresHtml() + swapBox;
     document.getElementById("fb-done").innerHTML = doneHtml; localStorage.setItem("sp10_sent", "1");
 
   }
